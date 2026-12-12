@@ -1,0 +1,3392 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kairo" />
+  <title>Kairo — Study Hours &amp; Purple Contribution Graph</title>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    if (window.tailwind) {
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'system-ui', 'sans-serif'],
+            mono: ['"SF Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'monospace'],
+          }
+        }
+      }
+    };
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #08080A;
+      --surface: rgba(24, 24, 27, 0.72);
+      --surface-elevated: rgba(32, 32, 36, 0.8);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-1: #F5F5F7;
+      --text-2: rgba(235, 235, 245, 0.62);
+      --text-3: rgba(235, 235, 245, 0.38);
+      --p0: rgba(255, 255, 255, 0.055);
+      --p1: #3B1E6D;
+      --p2: #6D28D9;
+      --p3: #8B5CF6;
+      --p4: #C4B5FD;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-1);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      letter-spacing: -0.011em;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3 {
+      letter-spacing: -0.028em;
+    }
+
+    /* Ultra-subtle neutral silver-white top light — zero purple gradient */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(60% 35% at 50% -8%, rgba(255, 255, 255, 0.045), transparent 70%);
+      z-index: 0;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Minimalist Dark iOS Liquid Glass Card */
+    .panel {
+      position: relative;
+      background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.06) 0%,
+        rgba(255, 255, 255, 0.022) 100%
+      );
+      backdrop-filter: blur(28px) saturate(140%);
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.095);
+      border-radius: 22px;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.03),
+        0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .panel-soft {
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.11);
+    }
+
+    /* Neutral Frosted Dark Sidebar & Header */
+    aside {
+      background: rgba(12, 12, 14, 0.84) !important;
+      backdrop-filter: blur(32px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(32px) saturate(140%) !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.085) !important;
+    }
+
+    header {
+      background: rgba(12, 12, 14, 0.78) !important;
+      backdrop-filter: blur(28px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(140%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.085) !important;
+    }
+
+    /* Crisp Minimalist iOS White-Glass Primary Pill CTA */
+    #desktopQuickLogBtn,
+    #mobileQuickLogBtn,
+    #timerStartPauseBtn,
+    #openAddFriendBtn {
+      border-radius: 9999px !important;
+      background: #F5F5F7 !important;
+      color: #09090B !important;
+      font-weight: 600 !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 6px 20px -4px rgba(255, 255, 255, 0.18) !important;
+    }
+
+    #desktopQuickLogBtn:hover,
+    #mobileQuickLogBtn:hover,
+    #timerStartPauseBtn:hover,
+    #openAddFriendBtn:hover {
+      background: #FFFFFF !important;
+    }
+
+    /* Signature Purple GitHub Contribution Cells (Sole Color Accent) */
+    .gh-cell {
+      width: 12px;
+      height: 12px;
+      border-radius: 3.5px;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, outline-color 140ms ease;
+      cursor: pointer;
+      outline: 1px solid rgba(255, 255, 255, 0.055);
+      outline-offset: -1px;
+    }
+
+    .gh-cell:hover {
+      transform: scale(1.24);
+      outline: 1.5px solid rgba(245, 245, 247, 0.92);
+      z-index: 5;
+    }
+
+    .gh-cell-mini {
+      width: 9px;
+      height: 9px;
+      border-radius: 2.5px;
+      outline: 1px solid rgba(255, 255, 255, 0.045);
+      outline-offset: -1px;
+    }
+
+    .lvl-0 { background-color: var(--p0); }
+    .lvl-1 { background-color: var(--p1); }
+    .lvl-2 { background-color: var(--p2); }
+    .lvl-3 { background-color: var(--p3); }
+    .lvl-4 {
+      background-color: var(--p4);
+      box-shadow: 0 0 8px rgba(196, 181, 253, 0.42);
+    }
+
+    .graph-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+    .graph-scroll::-webkit-scrollbar { height: 5px; }
+    .graph-scroll::-webkit-scrollbar-track { background: transparent; }
+    .graph-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+
+    /* Neutral Frosted Navigation Pills */
+    .nav-btn {
+      color: var(--text-2);
+      border-radius: 14px;
+      transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+    .nav-btn:hover {
+      color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+    .nav-btn.active {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    /* Floating Minimalist Dark iOS Pill Dock on Mobile */
+    .mobile-bottom-nav {
+      left: 16px !important;
+      right: 16px !important;
+      bottom: calc(12px + var(--safe-bottom)) !important;
+      padding: 6px !important;
+      border-radius: 9999px !important;
+      background: rgba(24, 24, 28, 0.78) !important;
+      backdrop-filter: blur(30px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(30px) saturate(160%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 14px 36px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    .mobile-tab {
+      color: rgba(235, 235, 245, 0.48);
+      border-radius: 9999px;
+      padding: 6px 4px !important;
+      transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+    }
+    .mobile-tab.active {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+
+    input, select, textarea {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    #graphTooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transform: translate(-50%, -100%) translateY(-8px);
+      transition: opacity 110ms ease;
+      background: rgba(24, 24, 28, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 30px rgba(0, 0, 0, 0.6);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    #graphTooltip.visible { opacity: 1; }
+
+    .timer-ring-progress {
+      transition: stroke-dashoffset 0.35s linear;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.28));
+    }
+
+    @media (max-width: 1023px) {
+      .main-content-pad { padding-bottom: calc(104px + var(--safe-bottom)); }
+    }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+</head>
+<body class="selection:bg-white/25 selection:text-white">
+
+  <!-- Tooltip -->
+  <div id="graphTooltip" role="tooltip"></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div class="relative z-10 min-h-dvh flex flex-col lg:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:fixed lg:inset-y-0 border-r border-white/[0.06] bg-[#0B0B12]/90 backdrop-blur-xl px-4 py-5 justify-between">
+      <div class="space-y-6">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-3 px-2">
+          <div class="grid grid-cols-2 gap-[3px] p-1.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+            <span class="w-2.5 h-2.5 rounded-[3px] bg-[#341D63]"></span>
+            <span class="w-2.5 h-2.5 rounded-[3px] bg-[#8B5CF6]"></span>
+            <span class="w-2.5 h-2.5 rounded-[3px] bg-[#5E26B8]"></span>
+            <span class="w-2.5 h-2.5 rounded-[3px] bg-[#C4B5FD] shadow-[0_0_8px_rgba(196,181,253,0.6)]"></span>
+          </div>
+          <div>
+            <div class="text-[15px] font-semibold tracking-tight text-white leading-none">Kairo</div>
+            <div class="text-[11px] font-mono text-white/45 mt-1">study graph</div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="space-y-1" aria-label="Main navigation">
+          <button data-nav="overview" class="nav-btn active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span>Overview</span>
+          </button>
+          <button data-nav="focus" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium">
+            <i data-lucide="timer" class="w-4 h-4"></i>
+            <span>Focus Timer</span>
+          </button>
+          <button data-nav="plugins" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium">
+            <i data-lucide="blocks" class="w-4 h-4"></i>
+            <span>Plugins</span>
+            <span id="sidebarPluginsCount" class="ml-auto text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-white/[0.05] text-white/60">0</span>
+          </button>
+          <button data-nav="friends" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Friends</span>
+            <span id="sidebarFriendsCount" class="ml-auto text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-white/[0.05] text-white/60">0</span>
+          </button>
+          <button data-nav="analytics" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Insights</span>
+          </button>
+        </nav>
+
+        <!-- Quick Log CTA -->
+        <div class="pt-2">
+          <button id="desktopQuickLogBtn" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-zinc-200 active:scale-[0.99] text-white text-sm font-medium transition shadow-[0_0_24px_rgba(124,58,237,0.3)]">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Log Study Hours</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Profile & Auth Card -->
+      <div class="space-y-2.5 pt-4 border-t border-white/[0.06]">
+        <div id="desktopMiniTimerBanner" class="hidden px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            <span class="text-xs text-white/90 font-medium">Focusing</span>
+          </div>
+          <span id="desktopMiniTimerText" class="text-xs font-mono text-white/90 tabular">00:00</span>
+        </div>
+
+        <button id="desktopSignInBanner" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-xs font-medium text-white/90 transition">
+          <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+          <span>Sign in with Google / Apple</span>
+        </button>
+
+        <button id="desktopSettingsBtn" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium">
+          <div id="sidebarAvatar" class="w-8 h-8 rounded-full overflow-hidden border border-white/[0.18] shrink-0 bg-[#18181C]"></div>
+          <div class="text-left min-w-0 flex-1">
+            <div id="sidebarUserName" class="text-xs font-semibold text-white truncate">Guest Profile</div>
+            <div id="sidebarUserHandle" class="text-[11px] font-mono text-white/45 truncate">@guest · 4.0h/d</div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-white/45 shrink-0"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header style="padding-top: max(0.75rem, env(safe-area-inset-top, 0px));" class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 pb-3 bg-[#09090E]/85 backdrop-blur-xl border-b border-white/[0.06]">
+      <div class="flex items-center gap-2.5">
+        <div class="grid grid-cols-2 gap-[2.5px] p-1 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+          <span class="w-2 h-2 rounded-[2px] bg-[#341D63]"></span>
+          <span class="w-2 h-2 rounded-[2px] bg-[#8B5CF6]"></span>
+          <span class="w-2 h-2 rounded-[2px] bg-[#5E26B8]"></span>
+          <span class="w-2 h-2 rounded-[2px] bg-[#C4B5FD]"></span>
+        </div>
+        <span class="text-[15px] font-semibold tracking-tight text-white">Kairo</span>
+        <span id="mobileMiniTimerPill" class="hidden ml-1 px-2 py-0.5 rounded-full bg-white/[0.08] border border-white/[0.18] text-[11px] font-mono text-white/90 tabular">00:00</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="mobileQuickLogBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-medium transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Log</span>
+        </button>
+        <button id="mobileSettingsBtn" aria-label="Profile and Account" class="p-0.5 rounded-full border border-white/[0.2] hover:border-white/50 transition">
+          <div id="mobileHeaderAvatar" class="w-7 h-7 rounded-full overflow-hidden bg-[#18181C]"></div>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 lg:pl-60 w-full min-w-0">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-7 main-content-pad space-y-5">
+
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="view-overview" class="view-section space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p id="todayDateLabel" class="text-xs font-mono uppercase tracking-wider text-white/50"></p>
+              <h1 id="overviewGreeting" class="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-0.5">Study Consistency</h1>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button data-quick-add="0.5" class="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] text-xs font-mono text-white transition">+30m</button>
+              <button data-quick-add="1" class="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] text-xs font-mono text-white transition">+1h</button>
+              <button data-quick-add="2" class="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] text-xs font-mono text-white transition">+2h</button>
+            </div>
+          </div>
+
+          <!-- 4 Compact Stat Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="panel p-4">
+              <div class="flex items-center justify-between text-white/50 text-xs">
+                <span>Today</span>
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-white/55"></i>
+              </div>
+              <div class="mt-2 flex items-baseline gap-1.5">
+                <span id="statTodayHours" class="text-2xl font-semibold font-mono tabular text-white">0.0h</span>
+                <span id="statTodayGoalPct" class="text-xs font-mono text-white/75">0%</span>
+              </div>
+              <div class="mt-2.5 h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                <div id="statTodayBar" class="h-full rounded-full bg-white/90 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="panel p-4">
+              <div class="flex items-center justify-between text-white/50 text-xs">
+                <span>Current Streak</span>
+                <i data-lucide="flame" class="w-3.5 h-3.5 text-white/55"></i>
+              </div>
+              <div class="mt-2 flex items-baseline gap-1.5">
+                <span id="statStreak" class="text-2xl font-semibold font-mono tabular text-white">0</span>
+                <span class="text-xs text-white/50">days</span>
+              </div>
+              <div id="statLongestStreak" class="mt-2 text-[11px] font-mono text-white/45">Best: 0 days</div>
+            </div>
+
+            <div class="panel p-4">
+              <div class="flex items-center justify-between text-white/50 text-xs">
+                <span>This Week</span>
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-white/55"></i>
+              </div>
+              <div class="mt-2 flex items-baseline gap-1.5">
+                <span id="statWeekHours" class="text-2xl font-semibold font-mono tabular text-white">0.0h</span>
+                <span id="statWeekDelta" class="text-xs font-mono text-white/75"></span>
+              </div>
+              <div id="statWeekAvg" class="mt-2 text-[11px] font-mono text-white/45">Avg: 0.0h/day</div>
+            </div>
+
+            <div class="panel p-4">
+              <div class="flex items-center justify-between text-white/50 text-xs">
+                <span>Squad Rank</span>
+                <i data-lucide="trophy" class="w-3.5 h-3.5 text-white/55"></i>
+              </div>
+              <div class="mt-2 flex items-baseline gap-1.5">
+                <span id="statRank" class="text-2xl font-semibold font-mono tabular text-white">#1</span>
+                <span id="statRankTotal" class="text-xs text-white/50">of 1</span>
+              </div>
+              <div id="statRankHint" class="mt-2 text-[11px] font-mono text-white/45 truncate">Add friends to compare</div>
+            </div>
+          </div>
+
+          <!-- PURPLE GITHUB STUDY GRAPH PANEL -->
+          <div class="panel p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-sm sm:text-base font-semibold text-white">Purple Contribution Graph</h2>
+                  <span id="graphYearTotalPill" class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-[11px] font-mono text-white/75 tabular">0h in 52 weeks</span>
+                </div>
+                <p class="text-xs text-white/50 mt-0.5">Tap or click any square to log or edit hours for that day.</p>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label for="overviewCompareSelect" class="text-xs text-white/50 whitespace-nowrap">Compare:</label>
+                <select id="overviewCompareSelect" class="bg-[#121215] border border-white/[0.09] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-white/35">
+                  <option value="">Solo View</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span id="primaryGraphOwnerLabel" class="font-medium text-white/90">You</span>
+                <span id="primaryGraphActiveDays" class="font-mono text-white/45">0 active days</span>
+              </div>
+              <div id="primaryGraphScroll" class="graph-scroll pb-1">
+                <div id="primaryGraphContainer" class="inline-block min-w-max"></div>
+              </div>
+            </div>
+
+            <div id="overviewFriendGraphWrap" class="hidden pt-3 border-t border-white/[0.06] space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                  <span id="compareGraphOwnerLabel" class="font-medium text-white/75">Friend</span>
+                  <span id="compareDeltaBadge" class="px-2 py-0.5 rounded-full text-[11px] font-mono"></span>
+                </div>
+                <span id="compareGraphActiveDays" class="font-mono text-white/45">0 active days</span>
+              </div>
+              <div id="compareGraphScroll" class="graph-scroll pb-1">
+                <div id="compareGraphContainer" class="inline-block min-w-max"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-white/45">
+              <span>Intensity scales to your daily goal</span>
+              <div class="flex items-center gap-1.5">
+                <span>Less</span>
+                <span class="gh-cell-mini lvl-0"></span>
+                <span class="gh-cell-mini lvl-1"></span>
+                <span class="gh-cell-mini lvl-2"></span>
+                <span class="gh-cell-mini lvl-3"></span>
+                <span class="gh-cell-mini lvl-4"></span>
+                <span>More</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connected Coding Plugins Strip (Today's Commits & Problems) -->
+          <div id="overviewPluginsStrip" class="panel p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Coding Activity · Today</h3>
+                <p class="text-xs text-white/50">GitHub commits &amp; solved problems from connected plugins</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="overviewSyncPluginsBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-xs font-medium text-white/85 flex items-center gap-1.5 transition">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>Sync All</span>
+                </button>
+                <button data-nav-jump="plugins" class="text-xs font-medium text-white/70 hover:text-white transition">Manage</button>
+              </div>
+            </div>
+            <div id="overviewPluginsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+          </div>
+
+          <!-- Daily Study Routines + Recent Sessions -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Daily Routines Checklist & Editor Trigger -->
+            <div class="panel p-4 sm:p-5 lg:col-span-6 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-semibold text-white">Daily Study Routines</h3>
+                  <p class="text-xs text-white/50">Check off routines to auto-log hours today</p>
+                </div>
+                <button id="openRoutineEditorBtn" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-medium text-white/90 flex items-center gap-1.5 transition shrink-0">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Edit Routines</span>
+                </button>
+              </div>
+              <div id="overviewRoutinesList" class="space-y-2"></div>
+            </div>
+
+            <!-- Recent Sessions (Editable / Deletable) -->
+            <div class="panel p-4 sm:p-5 lg:col-span-6 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-semibold text-white">Recent Sessions</h3>
+                  <p class="text-xs text-white/50">Your latest logged study blocks</p>
+                </div>
+                <button id="overviewAddSessionBtn" class="text-xs font-medium text-white/75 hover:text-white/90 transition">+ Add</button>
+              </div>
+              <div id="recentSessionsList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Study Circle Leaderboard with Quick Copy Invite Link -->
+          <div class="panel p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Study Circle · This Week</h3>
+                <p class="text-xs text-white/50">Invite friends via link to compare purple graphs</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="overviewCopyInviteBtn" class="px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-medium text-white/90 flex items-center gap-1.5 transition">
+                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                  <span>Copy Invite Link</span>
+                </button>
+                <button data-nav-jump="friends" class="text-xs font-medium text-white/75 hover:text-white/90 transition">View all</button>
+              </div>
+            </div>
+            <div id="overviewLeaderboardList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: FOCUS TIMER -->
+        <section id="view-focus" class="view-section hidden space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-mono uppercase tracking-wider text-white/50">Deep Work</p>
+              <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-0.5">Focus Session</h1>
+            </div>
+            <div class="inline-flex p-1 rounded-xl bg-[#121215] border border-white/[0.07]">
+              <button id="modePomodoroBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#09090B] transition">Pomodoro</button>
+              <button id="modeStopwatchBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-white/60 hover:text-white transition">Stopwatch</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="panel p-6 sm:p-8 lg:col-span-7 flex flex-col items-center justify-center text-center space-y-6">
+              <div id="pomodoroPresets" class="flex items-center gap-2">
+                <button data-preset="25" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.12] border border-white/[0.24] text-white/90">25m</button>
+                <button data-preset="50" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.04] border border-white/[0.07] text-white/60 hover:text-white">50m</button>
+                <button data-preset="90" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.04] border border-white/[0.07] text-white/60 hover:text-white">90m</button>
+              </div>
+
+              <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
+                  <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"></circle>
+                  <circle id="timerProgressCircle" class="timer-ring-progress" cx="110" cy="110" r="96" fill="none" stroke="url(#violetGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
+                  <defs>
+                    <linearGradient id="violetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FFFFFF" />
+                      <stop offset="55%" stop-color="#D4D4D8" />
+                      <stop offset="100%" stop-color="#71717A" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="timerDisplay" class="text-4xl sm:text-5xl font-semibold font-mono tabular tracking-tight text-white">25:00</span>
+                  <span id="timerStatusLabel" class="text-xs font-mono text-white/75 mt-2">Ready to focus</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <button id="timerStartPauseBtn" class="px-6 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-sm font-medium flex items-center gap-2 transition shadow-[0_0_24px_rgba(124,58,237,0.35)]">
+                  <i data-lucide="play" class="w-4 h-4"></i>
+                  <span>Start</span>
+                </button>
+                <button id="timerFinishLogBtn" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-sm font-medium text-white/90 transition">
+                  Finish &amp; Log
+                </button>
+                <button id="timerResetBtn" aria-label="Reset timer" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] text-white/60 hover:text-white transition">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel p-5 lg:col-span-5 space-y-5">
+              <div>
+                <label for="focusNoteInput" class="block text-sm font-semibold text-white mb-1">Session Note</label>
+                <p class="text-xs text-white/50 mb-2.5">Optionally note what you are working on</p>
+                <input id="focusNoteInput" type="text" placeholder="e.g., Chapter 4 review, practice set..." class="w-full bg-[#121215] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
+              </div>
+
+              <div class="panel-soft p-3.5 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-white/60">Elapsed this session</span>
+                  <span id="focusElapsedReadout" class="font-mono text-white/90 tabular">0 min</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-white/60">Today's total after logging</span>
+                  <span id="focusProjectedToday" class="font-mono text-white tabular">0.0h</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CODING PLUGINS -->
+        <section id="view-plugins" class="view-section hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <p class="text-xs font-mono uppercase tracking-wider text-white/50">Integrations</p>
+              <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-0.5">Coding Plugins</h1>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-xs text-white/80 cursor-pointer select-none">
+                <input id="pluginAutoGraphToggle" type="checkbox" class="accent-white rounded" />
+                <span>Log activity to Purple Graph</span>
+              </label>
+              <button id="pluginsSyncAllBtn" type="button" class="px-3.5 py-2 rounded-full bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Sync Connected</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Today's Coding Totals Summary -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="panel p-4">
+              <div class="text-xs text-white/50">GitHub Commits</div>
+              <div id="pluginStatCommits" class="text-2xl font-semibold font-mono tabular text-white mt-1.5">0</div>
+              <div class="text-[11px] font-mono text-white/40 mt-1">today</div>
+            </div>
+            <div class="panel p-4">
+              <div class="text-xs text-white/50">Problems Solved</div>
+              <div id="pluginStatProblems" class="text-2xl font-semibold font-mono tabular text-white mt-1.5">0</div>
+              <div class="text-[11px] font-mono text-white/40 mt-1">across all platforms</div>
+            </div>
+            <div class="panel p-4">
+              <div class="text-xs text-white/50">Connected Platforms</div>
+              <div id="pluginStatConnected" class="text-2xl font-semibold font-mono tabular text-white mt-1.5">0</div>
+              <div class="text-[11px] font-mono text-white/40 mt-1">of 6 available</div>
+            </div>
+            <div class="panel p-4">
+              <div class="text-xs text-white/50">7-Day Coding Total</div>
+              <div id="pluginStatWeekTotal" class="text-2xl font-semibold font-mono tabular text-white mt-1.5">0</div>
+              <div class="text-[11px] font-mono text-white/40 mt-1">commits &amp; problems</div>
+            </div>
+          </div>
+
+          <!-- 6 Coding Platform Plugin Cards -->
+          <div id="pluginsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- VIEW 3: FRIENDS COMPARISON -->
+        <section id="view-friends" class="view-section hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <p class="text-xs font-mono uppercase tracking-wider text-white/50">Accountability</p>
+              <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-0.5">Friends &amp; Head-to-Head</h1>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="copyInviteLinkBtn" class="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-medium text-white/90 flex items-center gap-1.5 transition">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                <span>Copy Invite Link</span>
+              </button>
+              <button id="openAddFriendBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-medium flex items-center gap-1.5 transition">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                <span>Add Friend</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="h2hSpotlightCard" class="panel p-4 sm:p-5 space-y-4 hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="flex -space-x-2">
+                  <div id="h2hYourAvatar" class="w-9 h-9 rounded-full overflow-hidden border-2 border-[#11111A] bg-[#18181C]"></div>
+                  <div id="h2hFriendAvatar" class="w-9 h-9 rounded-full bg-white/[0.08] border-2 border-[#11111A] flex items-center justify-center text-xs font-mono font-semibold text-white/90">F</div>
+                </div>
+                <div>
+                  <h2 id="h2hTitle" class="text-sm sm:text-base font-semibold text-white">Head-to-Head</h2>
+                  <p class="text-xs text-white/50">Aligned 52-week purple heatmaps</p>
+                </div>
+              </div>
+
+            </div>
+
+            <div id="h2hMetricsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+            <div class="space-y-3 pt-1">
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span id="h2hYouLabel" class="font-medium text-white/90">You</span>
+                  <span id="h2hYouTotal" class="font-mono text-white/50">0h total</span>
+                </div>
+                <div id="h2hYouScroll" class="graph-scroll pb-1">
+                  <div id="h2hYouGraph" class="inline-block min-w-max"></div>
+                </div>
+              </div>
+              <div class="space-y-1 pt-2 border-t border-white/[0.05]">
+                <div class="flex justify-between text-xs">
+                  <span id="h2hFriendLabel" class="font-medium text-white/75">Friend</span>
+                  <span id="h2hFriendTotal" class="font-mono text-white/50">0h total</span>
+                </div>
+                <div id="h2hFriendScroll" class="graph-scroll pb-1">
+                  <div id="h2hFriendGraph" class="inline-block min-w-max"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="friendsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- VIEW 4: ANALYTICS / INSIGHTS -->
+        <section id="view-analytics" class="view-section hidden space-y-5">
+          <div>
+            <p class="text-xs font-mono uppercase tracking-wider text-white/50">Performance</p>
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-0.5">Study Insights</h1>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="panel p-5 lg:col-span-7 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-sm font-semibold text-white">Last 7 Days</h2>
+                  <p class="text-xs text-white/50">Hours logged vs daily target</p>
+                </div>
+                <span id="analytics7dTotal" class="text-xs font-mono text-white/75 tabular">0.0h total</span>
+              </div>
+              <div id="weeklyBarChart" class="h-52 flex items-end justify-between gap-2 sm:gap-3 pt-4"></div>
+            </div>
+
+            <div class="panel p-5 lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-sm font-semibold text-white">Routine Progress</h2>
+                  <p class="text-xs text-white/50">Today's active study routines</p>
+                </div>
+                <button id="analyticsEditRoutinesBtn" class="text-xs font-medium text-white/75 hover:text-white/90 transition">Edit</button>
+              </div>
+              <div id="routineBreakdownList" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <div class="panel p-5">
+            <h2 class="text-sm font-semibold text-white mb-3">Consistency Milestones</h2>
+            <div id="consistencyStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 mobile-bottom-nav px-3 pt-2.5" aria-label="Mobile navigation">
+      <div class="grid grid-cols-5 gap-0.5 max-w-md mx-auto">
+        <button data-nav="overview" class="mobile-tab active flex flex-col items-center gap-1 py-1">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span class="text-[10px] font-medium">Today</span>
+        </button>
+        <button data-nav="focus" class="mobile-tab flex flex-col items-center gap-1 py-1">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          <span class="text-[10px] font-medium">Focus</span>
+        </button>
+        <button data-nav="plugins" class="mobile-tab flex flex-col items-center gap-1 py-1">
+          <i data-lucide="blocks" class="w-4 h-4"></i>
+          <span class="text-[10px] font-medium">Plugins</span>
+        </button>
+        <button data-nav="friends" class="mobile-tab flex flex-col items-center gap-1 py-1">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span class="text-[10px] font-medium">Friends</span>
+        </button>
+        <button data-nav="analytics" class="mobile-tab flex flex-col items-center gap-1 py-1">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span class="text-[10px] font-medium">Insights</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: SIGN IN (GOOGLE & APPLE ID ONLY — ZERO CLUTTER) -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="panel w-full max-w-sm p-6 space-y-5 shadow-2xl border-white/[0.14]">
+      <div class="flex items-start justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="grid grid-cols-2 gap-[2.5px] p-1.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+            <span class="w-2 h-2 rounded-[2px] bg-[#341D63]"></span>
+            <span class="w-2 h-2 rounded-[2px] bg-[#8B5CF6]"></span>
+            <span class="w-2 h-2 rounded-[2px] bg-[#5E26B8]"></span>
+            <span class="w-2 h-2 rounded-[2px] bg-[#C4B5FD]"></span>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-white">Sign in to Kairo</h3>
+            <p class="text-xs text-white/50">Personalize your study profile</p>
+          </div>
+        </div>
+        <button data-close-modal="authModal" class="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.06]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="authProviderStep" class="space-y-2.5">
+        <button id="continueGoogleBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-gray-100 text-[#11111A] text-sm font-medium flex items-center justify-center gap-2.5 transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.29A7.19 7.19 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.86 8.88 4.75 12 4.75z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <button id="continueAppleBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#18181C] hover:bg-[#242429] border border-white/[0.14] text-white text-sm font-medium flex items-center justify-center gap-2.5 transition">
+          <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+          </svg>
+          <span>Continue with Apple</span>
+        </button>
+
+        <p class="text-[11px] text-white/45 text-center pt-1 leading-relaxed">
+          Your study logs stay saved on this device.
+        </p>
+      </div>
+
+      <form id="authDetailsForm" class="hidden space-y-3.5">
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+          <span id="authProviderBadge" class="text-xs font-medium text-white/90">Google Account</span>
+          <button id="authBackBtn" type="button" class="text-[11px] text-white/50 hover:text-white">Change</button>
+        </div>
+
+        <div>
+          <label for="authNameInput" class="block text-xs text-white/60 mb-1">Full Name</label>
+          <input id="authNameInput" type="text" required placeholder="Your full name" class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-sm text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
+        </div>
+
+        <div>
+          <label for="authEmailInput" class="block text-xs text-white/60 mb-1">Account Email</label>
+          <input id="authEmailInput" type="email" required placeholder="you@gmail.com" class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-sm font-mono text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-sm font-medium transition">Complete Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ROUTINE EDITOR -->
+  <div id="routineEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="panel w-full max-w-md p-5 space-y-4 shadow-2xl border-white/[0.14] max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-white">Edit Study Routines</h3>
+          <p class="text-xs text-white/50">Customize your daily study schedule &amp; durations</p>
+        </div>
+        <button data-close-modal="routineEditorModal" class="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.06]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="routineEditorList" class="space-y-2.5"></div>
+
+      <form id="addRoutineForm" class="pt-3 border-t border-white/[0.07] space-y-3">
+        <div class="text-xs font-medium text-white/90">Add New Routine</div>
+        <input id="newRoutineTitle" type="text" required placeholder="e.g., Morning Deep Study" class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-sm text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="newRoutineTime" class="block text-[11px] text-white/60 mb-1">Time Slot</label>
+            <input id="newRoutineTime" type="text" placeholder="07:00 AM" value="08:00 AM" class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
+          </div>
+          <div>
+            <label for="newRoutineHours" class="block text-[11px] text-white/60 mb-1">Target Hours</label>
+            <input id="newRoutineHours" type="number" step="0.25" min="0.25" max="12" value="1.5" required class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-white/35" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-sm font-medium transition">Add Routine</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LOG / EDIT STUDY HOURS (NO SUBJECT CLUTTER) -->
+  <div id="logModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="panel w-full max-w-md p-5 space-y-4 shadow-2xl border-white/[0.12]">
+      <div class="flex items-center justify-between">
+        <h3 id="logModalTitle" class="text-base font-semibold text-white">Log Study Hours</h3>
+        <button data-close-modal="logModal" class="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.06]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="logStudyForm" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="logDateInput" class="block text-xs text-white/60 mb-1">Date</label>
+            <input id="logDateInput" type="date" required class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-white/35" />
+          </div>
+          <div>
+            <label for="logHoursInput" class="block text-xs text-white/60 mb-1">Hours</label>
+            <input id="logHoursInput" type="number" step="0.25" min="0" max="24" value="1.5" required class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-white/35" />
+          </div>
+        </div>
+
+        <div>
+          <label for="logNoteInput" class="block text-xs text-white/60 mb-1">Note (optional)</label>
+          <input id="logNoteInput" type="text" placeholder="What did you study?" class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-sm text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-sm font-medium transition">Save Entry</button>
+          <button type="button" id="logClearDayBtn" class="hidden px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-400/25 text-xs font-medium text-red-300 transition">Clear Day</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FIND & ADD FRIEND FROM REAL USER DATA -->
+  <div id="addFriendModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="panel w-full max-w-md p-5 space-y-4 shadow-2xl border-white/[0.12] max-h-[88dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-white">Find Study Friend</h3>
+          <p class="text-[11px] text-white/45 mt-0.5">Search existing Kairo profiles by name or @username</p>
+        </div>
+        <button data-close-modal="addFriendModal" class="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.06]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="friendSearchInput" type="search" autocomplete="off" placeholder="Search friend's name or @username..." class="w-full bg-[#121215] border border-white/[0.1] rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder-white/35 focus:outline-none focus:border-white/35" />
+        </div>
+
+        <div id="friendSearchResults" class="space-y-2 max-h-60 overflow-y-auto"></div>
+      </div>
+
+      <div class="pt-3 border-t border-white/[0.08] space-y-2.5">
+        <label for="friendInvitePasteInput" class="block text-xs text-white/55">Or import via friend's invite link</label>
+        <div class="flex gap-2">
+          <input id="friendInvitePasteInput" type="text" placeholder="Paste https://...#invite=..." class="flex-1 min-w-0 bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-white/35 focus:outline-none focus:border-white/35" />
+          <button id="importInviteLinkBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-xs font-medium text-white shrink-0 transition">Import</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PROFILE & SETTINGS (CLEAN, ZERO SUBJECT CLUTTER) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="panel w-full max-w-md p-5 space-y-4 shadow-2xl border-white/[0.12] max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-white">Profile &amp; Settings</h3>
+        <button data-close-modal="settingsModal" class="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.06]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Profile Avatar Picker + Upload -->
+      <div class="panel-soft p-4 space-y-3.5">
+        <div class="flex items-center gap-4">
+          <div class="relative shrink-0">
+            <div id="profilePreviewAvatar" class="w-16 h-16 rounded-full overflow-hidden border-2 border-white/[0.25] bg-[#18181C]"></div>
+            <button id="uploadAvatarTrigger" type="button" aria-label="Change profile picture" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white hover:bg-zinc-200 border-2 border-[#121215] flex items-center justify-center text-[#09090B] transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+            </button>
+            <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+          </div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div id="profileHeaderName" class="text-sm font-semibold text-white truncate">Guest Profile</div>
+            <div id="profileHeaderAccount" class="text-xs font-mono text-white/50 truncate">Not signed in</div>
+            <div class="flex items-center gap-2 pt-0.5">
+              <button id="uploadAvatarTextBtn" type="button" class="text-[11px] font-medium text-white/75 hover:text-white/90 transition">Upload photo</button>
+              <button id="removePhotoBtn" type="button" class="hidden text-[11px] text-white/50 hover:text-red-300 transition">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] text-white/50">Default avatars</div>
+          <div id="avatarPresetsRow" class="flex items-center gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Account Login (Google / Apple ID) -->
+      <div class="panel-soft p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-white/60">Account Login</span>
+          <span id="accountStatusPill" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-white/60">Guest</span>
+        </div>
+
+        <div id="accountSignedOutActions" class="grid grid-cols-2 gap-2">
+          <button id="settingsGoogleBtn" type="button" class="py-2 px-3 rounded-xl bg-white hover:bg-gray-100 text-[#11111A] text-xs font-medium flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.29A7.19 7.19 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.86 8.88 4.75 12 4.75z"/>
+            </svg>
+            <span>Google</span>
+          </button>
+          <button id="settingsAppleBtn" type="button" class="py-2 px-3 rounded-xl bg-[#18181C] hover:bg-[#242429] border border-white/[0.14] text-white text-xs font-medium flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+            </svg>
+            <span>Apple ID</span>
+          </button>
+        </div>
+
+        <div id="accountSignedInRow" class="hidden flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="accountEmailLabel" class="text-xs font-mono text-white truncate"></div>
+            <div id="accountProviderLabel" class="text-[11px] text-white/75"></div>
+          </div>
+          <button id="signOutBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[11px] text-white/85 transition shrink-0">Sign out</button>
+        </div>
+      </div>
+
+      <!-- Profile Details -->
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="settingNameInput" class="block text-xs text-white/60 mb-1">Profile Name</label>
+            <input id="settingNameInput" type="text" placeholder="Your name" class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-white/35" />
+          </div>
+          <div>
+            <label for="settingHandleInput" class="block text-xs text-white/60 mb-1">Username</label>
+            <input id="settingHandleInput" type="text" placeholder="@username" class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-white/35" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label for="settingBioInput" class="block text-xs text-white/60 mb-1">Study Bio</label>
+            <input id="settingBioInput" type="text" placeholder="Your study goal or focus" class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-xs text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
+          </div>
+          <div>
+            <label for="settingGoalInput" class="block text-xs text-white/60 mb-1">Daily Goal (h)</label>
+            <input id="settingGoalInput" type="number" step="0.5" min="0.5" max="16" class="w-full bg-[#121215] border border-white/[0.09] rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-white/35" />
+          </div>
+        </div>
+
+        <!-- Edit Routines Shortcut -->
+        <button id="settingsEditRoutinesBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-white/90 flex items-center justify-between transition">
+          <span>Edit Daily Study Routines</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Automatic Cloud & Web Sync (Zero manual JSON backups) -->
+        <div class="pt-2 border-t border-white/[0.06] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="cloud" class="w-3.5 h-3.5 text-white/65"></i>
+              <span class="text-xs font-medium text-white/80">Cloud &amp; Web Sync</span>
+            </div>
+            <span id="cloudSyncBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.07] text-white/75">Auto-saving</span>
+          </div>
+
+          <div class="panel-soft p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div id="cloudSyncStatusTitle" class="text-xs text-white font-medium">Automatic sync active</div>
+                <div id="cloudSyncLastSaved" class="text-[11px] font-mono text-white/45 truncate">Saved automatically in real time</div>
+              </div>
+              <button id="syncNowBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.12] text-[11px] font-medium text-white transition shrink-0">Sync Now</button>
+            </div>
+
+            <div class="pt-2 border-t border-white/[0.06] space-y-1.5">
+              <label for="cloudEndpointInput" class="block text-[11px] text-white/50">Cloud Server URL (optional HTTPS endpoint)</label>
+              <input id="cloudEndpointInput" type="url" placeholder="https://your-kairo-server.com" class="w-full bg-[#121215] border border-white/[0.09] rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
+            </div>
+          </div>
+
+          <button id="clearAllDataBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-400/25 text-xs text-red-300 transition">Clear All Data</button>
+        </div>
+
+        <button id="saveSettingsBtn" type="button" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-sm font-medium transition">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'kairo_study_prod_v3';
+
+      const store = {
+        get(key) {
+          try { return window.localStorage.getItem(key); } catch (_) { return null; }
+        },
+        set(key, val) {
+          try { window.localStorage.setItem(key, val); } catch (_) {}
+          try { mirrorToIndexedDB(key, val); } catch (_) {}
+        }
+      };
+
+      // Durable IndexedDB web storage mirror alongside localStorage
+      function mirrorToIndexedDB(key, val) {
+        if (!window.indexedDB) return;
+        const req = window.indexedDB.open('kairo_web_storage', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(val, key);
+        };
+      }
+
+      const DEFAULT_AVATARS = [
+        { id: 'av1', bg: '#2A184C', fg: '#C4B5FD', accent: '#8B5CF6', type: 'person' },
+        { id: 'av2', bg: '#1B223C', fg: '#A5B4FC', accent: '#6366F1', type: 'person' },
+        { id: 'av3', bg: '#231C35', fg: '#DDD6FE', accent: '#7C3AED', type: 'grid' },
+        { id: 'av4', bg: '#1A2B2E', fg: '#99F6E4', accent: '#14B8A6', type: 'person' },
+        { id: 'av5', bg: '#2D1D2B', fg: '#F5D0FE', accent: '#D946EF', type: 'person' },
+        { id: 'av6', bg: '#1E1D2B', fg: '#E2E8F0', accent: '#94A3B8', type: 'ring' }
+      ];
+
+      function renderAvatarMarkup(user) {
+        if (user && user.avatarDataUrl) {
+          return `<img src="${user.avatarDataUrl}" alt="${escapeHtml(user.name || 'Profile')}" class="w-full h-full object-cover" />`;
+        }
+        const preset = DEFAULT_AVATARS.find((a) => a.id === (user && user.avatarPreset)) || DEFAULT_AVATARS[0];
+        if (preset.type === 'grid') {
+          return `<svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+            <rect width="64" height="64" fill="${preset.bg}"/>
+            <rect x="16" y="16" width="13" height="13" rx="3.5" fill="${preset.accent}"/>
+            <rect x="35" y="16" width="13" height="13" rx="3.5" fill="${preset.fg}"/>
+            <rect x="16" y="35" width="13" height="13" rx="3.5" fill="${preset.fg}" opacity="0.65"/>
+            <rect x="35" y="35" width="13" height="13" rx="3.5" fill="${preset.accent}"/>
+          </svg>`;
+        }
+        if (preset.type === 'ring') {
+          return `<svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+            <rect width="64" height="64" fill="${preset.bg}"/>
+            <circle cx="32" cy="32" r="17" fill="none" stroke="${preset.accent}" stroke-width="4" opacity="0.5"/>
+            <circle cx="32" cy="26" r="7.5" fill="${preset.fg}"/>
+            <path d="M19 48c2.6-6.2 7.5-9.5 13-9.5s10.4 3.3 13 9.5" fill="${preset.fg}"/>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+          <rect width="64" height="64" fill="${preset.bg}"/>
+          <circle cx="32" cy="24" r="10" fill="${preset.fg}"/>
+          <path d="M14 54c2.8-9.5 9.8-14.5 18-14.5S47.2 44.5 50 54" fill="${preset.accent}"/>
+        </svg>`;
+      }
+
+      function toDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatPrettyDate(key) {
+        const d = parseDateKey(key);
+        return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function getTodayKey() { return toDateKey(new Date()); }
+
+      function createDefaultState() {
+        return {
+          user: {
+            name: 'Guest Profile',
+            handle: '@guest',
+            bio: '',
+            email: '',
+            provider: '',
+            avatarPreset: 'av1',
+            avatarDataUrl: '',
+            dailyGoal: 4.0
+          },
+          routines: [
+            { id: 'r1', title: 'Morning Deep Study', time: '07:30 AM', hours: 1.5 },
+            { id: 'r2', title: 'Afternoon Practice Block', time: '02:00 PM', hours: 1.5 },
+            { id: 'r3', title: 'Evening Review', time: '08:00 PM', hours: 1.0 }
+          ],
+          routineCompletions: {}, // { 'YYYY-MM-DD': { routineId: true } }
+          logs: {},
+          sessions: [],
+          friends: [],
+          selectedCompareFriendId: '',
+          overviewCompareFriendId: '',
+          cloud: {
+            endpoint: '',
+            lastSyncedAt: ''
+          },
+          pluginAutoLogToGraph: true,
+          plugins: {
+            github: { enabled: false, handle: '', lastSync: '' },
+            leetcode: { enabled: false, handle: '', lastSync: '' },
+            codeforces: { enabled: false, handle: '', lastSync: '' },
+            codechef: { enabled: false, handle: '', lastSync: '' },
+            gfg: { enabled: false, handle: '', lastSync: '' },
+            atcoder: { enabled: false, handle: '', lastSync: '' }
+          },
+          pluginLogs: {} // { 'YYYY-MM-DD': { github: 3, leetcode: 2, ... } }
+        };
+      }
+
+      function loadState() {
+        const raw = store.get(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.user || !parsed.logs) return createDefaultState();
+          if (!Array.isArray(parsed.routines)) parsed.routines = createDefaultState().routines;
+          if (!parsed.routineCompletions) parsed.routineCompletions = {};
+          if (!parsed.user.avatarPreset) parsed.user.avatarPreset = 'av1';
+          if (typeof parsed.user.avatarDataUrl !== 'string') parsed.user.avatarDataUrl = '';
+          if (!parsed.cloud) parsed.cloud = { endpoint: '', lastSyncedAt: '' };
+          if (typeof parsed.pluginAutoLogToGraph !== 'boolean') parsed.pluginAutoLogToGraph = true;
+          if (!parsed.plugins) parsed.plugins = createDefaultState().plugins;
+          if (!parsed.pluginLogs) parsed.pluginLogs = {};
+          return parsed;
+        } catch (_) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let pendingAuthProvider = 'google';
+
+      const timerState = {
+        mode: 'pomodoro',
+        presetMinutes: 25,
+        secondsRemaining: 25 * 60,
+        elapsedSeconds: 0,
+        running: false,
+        intervalId: null
+      };
+
+      let cloudSyncTimer = null;
+      let syncInFlight = false;
+
+      function getAccountSyncId() {
+        if (state.user && state.user.email) {
+          return state.user.email.trim().toLowerCase().replace(/[^a-z0-9._@-]/g, '');
+        }
+        return '';
+      }
+
+      function updateSyncStatusUI(mode = 'idle') {
+        const badge = document.getElementById('cloudSyncBadge');
+        const title = document.getElementById('cloudSyncStatusTitle');
+        const sub = document.getElementById('cloudSyncLastSaved');
+        if (!badge && !title && !sub) return;
+
+        const hasEndpoint = Boolean(state.cloud && state.cloud.endpoint && state.cloud.endpoint.startsWith('https://'));
+        const hasAccount = Boolean(getAccountSyncId());
+        const lastStr = state.cloud && state.cloud.lastSyncedAt
+          ? `Last synced ${new Date(state.cloud.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+          : 'Saved automatically in real time';
+
+        if (mode === 'syncing') {
+          if (badge) badge.textContent = 'Syncing';
+          return;
+        }
+        if (mode === 'error') {
+          if (badge) badge.textContent = 'Offline fallback';
+          if (title) title.textContent = 'Cloud unreachable — saved on device';
+          if (sub) sub.textContent = 'Will retry automatically on next change';
+          return;
+        }
+        if (hasEndpoint && hasAccount) {
+          if (badge) badge.textContent = 'Cloud Active';
+          if (title) title.textContent = `Synced to ${state.user.email}`;
+          if (sub) sub.textContent = lastStr;
+        } else {
+          if (badge) badge.textContent = 'Web Storage';
+          if (title) title.textContent = hasAccount ? 'Auto-saved in web storage' : 'Auto-saved on this device';
+          if (sub) sub.textContent = hasAccount ? 'Add an HTTPS server URL below for cross-device cloud sync' : 'Sign in & connect a cloud URL for cross-device sync';
+        }
+      }
+
+      async function pushToCloud(manual = false) {
+        const endpoint = (state.cloud && state.cloud.endpoint || '').trim().replace(/\/+$/, '');
+        const accountId = getAccountSyncId();
+        if (!endpoint.startsWith('https://') || !accountId) {
+          state.cloud.lastSyncedAt = new Date().toISOString();
+          store.set(STORAGE_KEY, JSON.stringify(state));
+          updateSyncStatusUI('idle');
+          if (manual) showToast('Saved automatically in web storage');
+          return;
+        }
+        if (syncInFlight) return;
+        syncInFlight = true;
+        updateSyncStatusUI('syncing');
+        try {
+          const res = await fetch(`${endpoint}/api/sync/${encodeURIComponent(accountId)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          });
+          if (!res.ok) throw new Error('Sync failed');
+          state.cloud.lastSyncedAt = new Date().toISOString();
+          store.set(STORAGE_KEY, JSON.stringify(state));
+          updateSyncStatusUI('idle');
+          if (manual) showToast('Synced to cloud');
+        } catch (_) {
+          updateSyncStatusUI('error');
+          if (manual) showToast('Could not reach cloud server — saved locally', 'red');
+        } finally {
+          syncInFlight = false;
+        }
+      }
+
+      async function pullFromCloud() {
+        const endpoint = (state.cloud && state.cloud.endpoint || '').trim().replace(/\/+$/, '');
+        const accountId = getAccountSyncId();
+        if (!endpoint.startsWith('https://') || !accountId) return;
+        updateSyncStatusUI('syncing');
+        try {
+          const res = await fetch(`${endpoint}/api/sync/${encodeURIComponent(accountId)}`);
+          if (!res.ok) { updateSyncStatusUI('idle'); return; }
+          const remote = await res.json();
+          if (remote && remote.data && remote.data.logs) {
+            state = remote.data;
+            if (!state.cloud) state.cloud = { endpoint, lastSyncedAt: new Date().toISOString() };
+            state.cloud.endpoint = endpoint;
+            state.cloud.lastSyncedAt = new Date().toISOString();
+            store.set(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+            showToast('Restored study graph from cloud');
+          }
+          updateSyncStatusUI('idle');
+        } catch (_) {
+          updateSyncStatusUI('error');
+        }
+      }
+
+      const USER_DIRECTORY_KEY = 'kairo_user_directory_v1';
+
+      function getUserDirectory() {
+        try {
+          const raw = store.get(USER_DIRECTORY_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function upsertDirectoryEntry(entry) {
+        if (!entry || !entry.name) return;
+        const cleanName = String(entry.name).trim();
+        if (!cleanName || cleanName.toLowerCase() === 'guest profile') return;
+        const cleanHandle = (entry.handle ? String(entry.handle).trim() : `@${cleanName.toLowerCase().replace(/[^a-z0-9_]/g, '')}`);
+        const normHandle = cleanHandle.toLowerCase();
+        const normEmail = entry.email ? String(entry.email).trim().toLowerCase() : '';
+        const dir = getUserDirectory();
+        const idx = dir.findIndex((u) =>
+          (normEmail && u.email && u.email.toLowerCase() === normEmail) ||
+          (u.handle && u.handle.toLowerCase() === normHandle)
+        );
+        const record = {
+          id: entry.id || (idx >= 0 ? dir[idx].id : `u_${normHandle.replace(/[^a-z0-9]/g, '')}_${Date.now()}`),
+          name: cleanName,
+          handle: cleanHandle.startsWith('@') ? cleanHandle : `@${cleanHandle}`,
+          email: normEmail,
+          bio: entry.bio || '',
+          avatarPreset: entry.avatarPreset || 'orb',
+          avatarDataUrl: entry.avatarDataUrl || '',
+          logs: entry.logs || {},
+          updatedAt: new Date().toISOString()
+        };
+        if (idx >= 0) dir[idx] = record;
+        else dir.push(record);
+        store.set(USER_DIRECTORY_KEY, JSON.stringify(dir));
+      }
+
+      function upsertCurrentUserToDirectory() {
+        if (!state || !state.user) return;
+        upsertDirectoryEntry({
+          id: getAccountSyncId() || `local_${(state.user.handle || 'user').toLowerCase()}`,
+          name: state.user.name,
+          handle: state.user.handle,
+          email: state.user.email || '',
+          bio: state.user.bio || '',
+          avatarPreset: state.user.avatarPreset || 'orb',
+          avatarDataUrl: state.user.avatarDataUrl || '',
+          logs: state.logs || {}
+        });
+      }
+
+      async function searchUsersInData(query) {
+        const q = (query || '').trim().toLowerCase();
+        const qNoAt = q.replace(/^@/, '');
+        const selfHandle = (state.user && state.user.handle || '').trim().toLowerCase();
+        const selfEmail = (state.user && state.user.email || '').trim().toLowerCase();
+
+        const isSelf = (u) => {
+          const h = (u.handle || '').trim().toLowerCase();
+          const e = (u.email || '').trim().toLowerCase();
+          return (selfEmail && e && e === selfEmail) || (selfHandle && selfHandle !== '@guest' && h === selfHandle);
+        };
+
+        const matchesQuery = (u) => {
+          if (!q) return true;
+          const name = (u.name || '').toLowerCase();
+          const handle = (u.handle || '').toLowerCase();
+          const handleNoAt = handle.replace(/^@/, '');
+          const email = (u.email || '').toLowerCase();
+          return name.includes(q) || handle.includes(q) || handleNoAt.includes(qNoAt) || (email && email.includes(q));
+        };
+
+        const merged = new Map();
+        getUserDirectory().forEach((u) => {
+          if (!isSelf(u) && matchesQuery(u)) {
+            const key = (u.handle || u.email || u.id || u.name).toLowerCase();
+            merged.set(key, { ...u, source: 'local' });
+          }
+        });
+
+        const endpoint = (state.cloud && state.cloud.endpoint || '').trim().replace(/\/+$/, '');
+        if (endpoint.startsWith('https://')) {
+          try {
+            const res = await fetch(`${endpoint}/api/users/search?q=${encodeURIComponent(q)}`);
+            if (res.ok) {
+              const payload = await res.json();
+              const remoteUsers = Array.isArray(payload.users) ? payload.users : [];
+              remoteUsers.forEach((u) => {
+                if (!isSelf(u)) {
+                  const key = (u.handle || u.email || u.id || u.name).toLowerCase();
+                  merged.set(key, { ...u, source: 'cloud' });
+                }
+              });
+            }
+          } catch (_) {
+            // Fall back smoothly to local directory if cloud server is unreachable
+          }
+        }
+
+        return Array.from(merged.values()).slice(0, 20);
+      }
+
+      function saveState() {
+        state.cloud = state.cloud || { endpoint: '', lastSyncedAt: '' };
+        state.cloud.lastSyncedAt = new Date().toISOString();
+        store.set(STORAGE_KEY, JSON.stringify(state));
+        upsertCurrentUserToDirectory();
+        updateSyncStatusUI('idle');
+        if (state.cloud.endpoint && state.cloud.endpoint.startsWith('https://') && getAccountSyncId()) {
+          clearTimeout(cloudSyncTimer);
+          cloudSyncTimer = setTimeout(() => { pushToCloud(false); }, 900);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      function showToast(message, accent = 'violet') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const borderClass = accent === 'red' ? 'border-red-400/40' : 'border-white/[0.24]';
+        el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl bg-[#16161A]/95 backdrop-blur-md border ${borderClass} shadow-xl text-xs text-white flex items-center gap-2 transition-all duration-200`;
+        el.innerHTML = `<span class="w-2 h-2 rounded-full ${accent === 'red' ? 'bg-red-400' : 'bg-white'} shrink-0"></span><span class="leading-snug">${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-6px)';
+          setTimeout(() => el.remove(), 220);
+        }, 2600);
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(successMsg))
+            .catch(() => fallbackCopyText(text, successMsg));
+        } else {
+          fallbackCopyText(text, successMsg);
+        }
+      }
+
+      function fallbackCopyText(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (_) {
+          showToast('Could not copy automatically', 'red');
+        }
+        ta.remove();
+      }
+
+      // Invite link builder & parser (#invite=<base64>)
+      function buildInviteLink() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const recentLogs = {};
+        for (let i = 0; i < 120; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const k = toDateKey(d);
+          if (state.logs[k]) recentLogs[k] = state.logs[k];
+        }
+        const payload = {
+          name: state.user.name,
+          handle: state.user.handle,
+          logs: recentLogs
+        };
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        const base = window.location.href.split('#')[0];
+        const safeBase = base && !base.startsWith('about:') && !base.startsWith('srcdoc')
+          ? base
+          : 'https://kairo.app/';
+        return `${safeBase}#invite=${encodeURIComponent(code)}`;
+      }
+
+      function extractInvitePayload(input) {
+        const trimmed = String(input || '').trim();
+        if (!trimmed) return null;
+        let encoded = trimmed;
+        const hashIdx = trimmed.indexOf('#invite=');
+        if (hashIdx !== -1) {
+          encoded = decodeURIComponent(trimmed.slice(hashIdx + 8).split('&')[0]);
+        }
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+          if (decoded && typeof decoded.logs === 'object') return decoded;
+        } catch (_) {
+          return null;
+        }
+        return null;
+      }
+
+      function checkIncomingInviteHash() {
+        if (!window.location.hash || !window.location.hash.includes('invite=')) return;
+        const parsed = extractInvitePayload(window.location.hash);
+        if (!parsed) return;
+        upsertDirectoryEntry({ name: parsed.name, handle: parsed.handle, logs: parsed.logs || {} });
+        const existing = state.friends.find((f) => f.handle && f.handle === parsed.handle);
+        if (existing) {
+          existing.name = parsed.name || existing.name;
+          existing.logs = parsed.logs || existing.logs;
+          state.selectedCompareFriendId = existing.id;
+          showToast(`Updated ${existing.name}'s purple graph from invite link`);
+        } else {
+          const newFriend = {
+            id: `f_${Date.now()}`,
+            name: parsed.name || 'Friend',
+            handle: parsed.handle || '@friend',
+            logs: parsed.logs || {}
+          };
+          state.friends.push(newFriend);
+          state.selectedCompareFriendId = newFriend.id;
+          showToast(`Added ${newFriend.name} via invite link`);
+        }
+        saveState();
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+      }
+
+
+      const PLUGIN_CATALOG = [
+        {
+          id: 'github',
+          name: 'GitHub',
+          unit: 'commits',
+          unitSingular: 'commit',
+          placeholder: 'github-username',
+          hoursWeight: 0.15,
+          liveApi: true,
+          desc: 'Records daily public push commits via GitHub API or quick log.'
+        },
+        {
+          id: 'leetcode',
+          name: 'LeetCode',
+          unit: 'problems',
+          unitSingular: 'problem',
+          placeholder: 'leetcode-username',
+          hoursWeight: 0.35,
+          liveApi: true,
+          desc: 'Tracks daily DSA problems solved with auto-sync & quick +1 log.'
+        },
+        {
+          id: 'codeforces',
+          name: 'Codeforces',
+          unit: 'problems',
+          unitSingular: 'problem',
+          placeholder: 'cf-handle',
+          hoursWeight: 0.4,
+          liveApi: true,
+          desc: 'Pulls daily accepted (OK) submissions directly from Codeforces API.'
+        },
+        {
+          id: 'codechef',
+          name: 'CodeChef',
+          unit: 'problems',
+          unitSingular: 'problem',
+          placeholder: 'codechef-handle',
+          hoursWeight: 0.35,
+          liveApi: false,
+          desc: 'Records daily CodeChef problems & contest solves.'
+        },
+        {
+          id: 'gfg',
+          name: 'GeeksforGeeks',
+          unit: 'problems',
+          unitSingular: 'problem',
+          placeholder: 'gfg-username',
+          hoursWeight: 0.3,
+          liveApi: false,
+          desc: 'Logs daily GFG practice & POTD problems solved.'
+        },
+        {
+          id: 'atcoder',
+          name: 'AtCoder',
+          unit: 'problems',
+          unitSingular: 'problem',
+          placeholder: 'atcoder-handle',
+          hoursWeight: 0.4,
+          liveApi: false,
+          desc: 'Tracks daily AtCoder ABC/ARC problems solved.'
+        }
+      ];
+
+      function getPluginDayCount(dateKey, pluginId) {
+        return Number((state.pluginLogs[dateKey] && state.pluginLogs[dateKey][pluginId]) || 0);
+      }
+
+      function setPluginDayCount(dateKey, pluginId, newCount, addHoursDelta = true) {
+        const cleanCount = Math.max(0, Math.round(Number(newCount) || 0));
+        const prevCount = getPluginDayCount(dateKey, pluginId);
+        if (!state.pluginLogs[dateKey]) state.pluginLogs[dateKey] = {};
+        if (cleanCount === 0) delete state.pluginLogs[dateKey][pluginId];
+        else state.pluginLogs[dateKey][pluginId] = cleanCount;
+
+        if (addHoursDelta && state.pluginAutoLogToGraph && cleanCount !== prevCount) {
+          const meta = PLUGIN_CATALOG.find((p) => p.id === pluginId);
+          const deltaHrs = Math.round((cleanCount - prevCount) * (meta ? meta.hoursWeight : 0.25) * 100) / 100;
+          if (deltaHrs !== 0) {
+            const nextHrs = Math.max(0, Math.round(((state.logs[dateKey] || 0) + deltaHrs) * 100) / 100);
+            if (nextHrs === 0) delete state.logs[dateKey];
+            else state.logs[dateKey] = nextHrs;
+          }
+        }
+      }
+
+      async function syncSinglePlugin(pluginId, silent = false) {
+        const meta = PLUGIN_CATALOG.find((p) => p.id === pluginId);
+        const cfg = state.plugins[pluginId];
+        if (!meta || !cfg || !cfg.handle.trim()) {
+          if (!silent) showToast(`Enter a ${meta ? meta.name : 'platform'} username first`, 'red');
+          return;
+        }
+        const handle = cfg.handle.trim();
+
+        if (pluginId === 'github') {
+          try {
+            const res = await fetch(`https://api.github.com/users/${encodeURIComponent(handle)}/events/public?per_page=100`);
+            if (!res.ok) throw new Error('GitHub user not found or rate-limited');
+            const events = await res.json();
+            const countsByDay = {};
+            if (Array.isArray(events)) {
+              events.forEach((ev) => {
+                if (ev && ev.type === 'PushEvent' && ev.created_at) {
+                  const key = toDateKey(new Date(ev.created_at));
+                  const commitNum = (ev.payload && Array.isArray(ev.payload.commits) && ev.payload.commits.length)
+                    ? ev.payload.commits.length
+                    : ((ev.payload && Number(ev.payload.size)) || 1);
+                  countsByDay[key] = (countsByDay[key] || 0) + commitNum;
+                }
+              });
+            }
+            Object.entries(countsByDay).forEach(([k, cnt]) => {
+              if (cnt > getPluginDayCount(k, 'github')) {
+                setPluginDayCount(k, 'github', cnt, true);
+              }
+            });
+            cfg.enabled = true;
+            cfg.lastSync = new Date().toISOString();
+            saveState();
+            renderAll();
+            if (!silent) showToast(`Synced GitHub (${getPluginDayCount(getTodayKey(), 'github')} commits today)`);
+          } catch (_) {
+            if (!silent) showToast('GitHub sync unavailable — you can still log commits with +1', 'red');
+          }
+          return;
+        }
+
+        if (pluginId === 'codeforces') {
+          try {
+            const res = await fetch(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(handle)}&from=1&count=100`);
+            if (!res.ok) throw new Error('Codeforces API error');
+            const data = await res.json();
+            if (data.status !== 'OK' || !Array.isArray(data.result)) throw new Error('Handle not found');
+            const solvedByDay = {};
+            data.result.forEach((sub) => {
+              if (sub && sub.verdict === 'OK' && sub.creationTimeSeconds && sub.problem) {
+                const key = toDateKey(new Date(sub.creationTimeSeconds * 1000));
+                const pid = `${sub.problem.contestId || ''}-${sub.problem.index || sub.problem.name}`;
+                if (!solvedByDay[key]) solvedByDay[key] = new Set();
+                solvedByDay[key].add(pid);
+              }
+            });
+            Object.entries(solvedByDay).forEach(([k, setObj]) => {
+              if (setObj.size > getPluginDayCount(k, 'codeforces')) {
+                setPluginDayCount(k, 'codeforces', setObj.size, true);
+              }
+            });
+            cfg.enabled = true;
+            cfg.lastSync = new Date().toISOString();
+            saveState();
+            renderAll();
+            if (!silent) showToast(`Synced Codeforces (${getPluginDayCount(getTodayKey(), 'codeforces')} solved today)`);
+          } catch (_) {
+            if (!silent) showToast('Codeforces sync failed — check handle or use +1 to log', 'red');
+          }
+          return;
+        }
+
+        if (pluginId === 'leetcode') {
+          try {
+            const res = await fetch(`https://alfa-leetcode-api.onrender.com/${encodeURIComponent(handle)}/acSubmission?limit=20`);
+            if (!res.ok) throw new Error('LeetCode proxy unavailable');
+            const data = await res.json();
+            const list = Array.isArray(data.submission) ? data.submission : [];
+            const solvedByDay = {};
+            list.forEach((sub) => {
+              if (sub && sub.timestamp && sub.titleSlug) {
+                const key = toDateKey(new Date(Number(sub.timestamp) * 1000));
+                if (!solvedByDay[key]) solvedByDay[key] = new Set();
+                solvedByDay[key].add(sub.titleSlug);
+              }
+            });
+            Object.entries(solvedByDay).forEach(([k, setObj]) => {
+              if (setObj.size > getPluginDayCount(k, 'leetcode')) {
+                setPluginDayCount(k, 'leetcode', setObj.size, true);
+              }
+            });
+            cfg.enabled = true;
+            cfg.lastSync = new Date().toISOString();
+            saveState();
+            renderAll();
+            if (!silent) showToast(`Synced LeetCode (${getPluginDayCount(getTodayKey(), 'leetcode')} solved today)`);
+          } catch (_) {
+            cfg.enabled = true;
+            cfg.lastSync = new Date().toISOString();
+            saveState();
+            renderAll();
+            if (!silent) showToast('LeetCode connected — use +1 anytime to record daily solves');
+          }
+          return;
+        }
+
+        // CodeChef, GFG, AtCoder: save connected handle cleanly for instant daily tracking
+        cfg.enabled = true;
+        cfg.lastSync = new Date().toISOString();
+        saveState();
+        renderAll();
+        if (!silent) showToast(`${meta.name} connected as @${handle}`);
+      }
+
+      async function syncAllConnectedPlugins() {
+        const active = PLUGIN_CATALOG.filter((p) => state.plugins[p.id] && state.plugins[p.id].enabled && state.plugins[p.id].handle);
+        if (active.length === 0) {
+          showToast('Connect at least one plugin with a username first');
+          return;
+        }
+        showToast(`Syncing ${active.length} plugin${active.length > 1 ? 's' : ''}...`);
+        for (const p of active) {
+          await syncSinglePlugin(p.id, true);
+        }
+        showToast('Plugin sync complete');
+      }
+
+      function renderPluginsUI() {
+        const todayKey = getTodayKey();
+        const connectedCount = PLUGIN_CATALOG.filter((p) => state.plugins[p.id] && state.plugins[p.id].enabled).length;
+        const sbCount = document.getElementById('sidebarPluginsCount');
+        if (sbCount) sbCount.textContent = String(connectedCount);
+
+        const autoToggle = document.getElementById('pluginAutoGraphToggle');
+        if (autoToggle) autoToggle.checked = Boolean(state.pluginAutoLogToGraph);
+
+        // Overview compact grid
+        const ovGrid = document.getElementById('overviewPluginsGrid');
+        if (ovGrid) {
+          ovGrid.innerHTML = PLUGIN_CATALOG.map((p) => {
+            const cfg = state.plugins[p.id] || { enabled: false, handle: '' };
+            const count = getPluginDayCount(todayKey, p.id);
+            return `
+              <div class="panel-soft p-3 flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-medium text-white truncate">${p.name}</span>
+                  <span class="w-1.5 h-1.5 rounded-full ${cfg.enabled ? 'bg-emerald-400' : 'bg-white/20'} shrink-0"></span>
+                </div>
+                <div class="flex items-end justify-between gap-1">
+                  <div>
+                    <div class="text-lg font-mono font-semibold text-white tabular leading-none">${count}</div>
+                    <div class="text-[10px] font-mono text-white/45 mt-1">${count === 1 ? p.unitSingular : p.unit}</div>
+                  </div>
+                  <button type="button" data-plugin-inc="${p.id}" aria-label="Add 1 ${p.unitSingular} for ${p.name}" class="px-2 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.18] border border-white/[0.12] text-[11px] font-mono text-white transition">+1</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Plugins tab KPIs
+        const todayCommits = getPluginDayCount(todayKey, 'github');
+        const todayProblems = PLUGIN_CATALOG.filter((p) => p.id !== 'github')
+          .reduce((sum, p) => sum + getPluginDayCount(todayKey, p.id), 0);
+
+        let weekTotal = 0;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const dayMap = state.pluginLogs[toDateKey(d)] || {};
+          Object.values(dayMap).forEach((v) => { weekTotal += Number(v || 0); });
+        }
+
+        const cEl = document.getElementById('pluginStatCommits');
+        if (cEl) cEl.textContent = String(todayCommits);
+        const pEl = document.getElementById('pluginStatProblems');
+        if (pEl) pEl.textContent = String(todayProblems);
+        const conEl = document.getElementById('pluginStatConnected');
+        if (conEl) conEl.textContent = String(connectedCount);
+        const wkEl = document.getElementById('pluginStatWeekTotal');
+        if (wkEl) wkEl.textContent = String(weekTotal);
+
+        // Plugin Cards Grid
+        const grid = document.getElementById('pluginsCardsGrid');
+        if (!grid) return;
+        grid.innerHTML = PLUGIN_CATALOG.map((p) => {
+          const cfg = state.plugins[p.id] || { enabled: false, handle: '', lastSync: '' };
+          const todayVal = getPluginDayCount(todayKey, p.id);
+          return `
+            <div class="panel p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-semibold text-white">${p.name}</h3>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${cfg.enabled ? 'bg-white/[0.1] border-white/[0.22] text-white' : 'bg-white/[0.04] border-white/[0.08] text-white/45'}">${cfg.enabled ? 'Connected' : 'Not connected'}</span>
+                  </div>
+                  <p class="text-xs text-white/50 mt-1">${p.desc}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-xl font-mono font-semibold text-white tabular">${todayVal}</div>
+                  <div class="text-[10px] font-mono text-white/45">${p.unit} today</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <input type="text" data-plugin-handle="${p.id}" value="${escapeHtml(cfg.handle || '')}" placeholder="${p.placeholder}" class="flex-1 bg-[#121215] border border-white/[0.1] rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
+                <button type="button" data-plugin-sync="${p.id}" class="px-3 py-2 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-semibold transition shrink-0">
+                  ${p.liveApi ? 'Sync' : 'Connect'}
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between pt-1 border-t border-white/[0.06]">
+                <span class="text-[11px] font-mono text-white/40">Quick record today</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-plugin-dec="${p.id}" class="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-mono text-white/80 transition">-1</button>
+                  <button type="button" data-plugin-inc="${p.id}" class="px-3 py-1 rounded-full bg-white/[0.1] hover:bg-white/[0.18] border border-white/[0.16] text-xs font-mono text-white transition">+1 ${p.unitSingular}</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function getLevel(hours, goal) {
+        const h = Number(hours) || 0;
+        if (h <= 0) return 0;
+        const g = Math.max(0.5, Number(goal) || 4);
+        const ratio = h / g;
+        if (ratio < 0.35) return 1;
+        if (ratio < 0.70) return 2;
+        if (ratio < 1.05) return 3;
+        return 4;
+      }
+
+      function computeStats(logs) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const todayKey = toDateKey(today);
+        const todayHours = Number(logs[todayKey] || 0);
+
+        let weekHours = 0;
+        let prevWeekHours = 0;
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          weekHours += Number(logs[toDateKey(d)] || 0);
+        }
+        for (let i = 7; i < 14; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          prevWeekHours += Number(logs[toDateKey(d)] || 0);
+        }
+
+        let active30 = 0;
+        for (let i = 0; i < 30; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          if ((logs[toDateKey(d)] || 0) > 0) active30++;
+        }
+
+        let yearHours = 0;
+        let activeYear = 0;
+        let bestDayHours = 0;
+        for (let i = 0; i < 364; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const v = Number(logs[toDateKey(d)] || 0);
+          yearHours += v;
+          if (v > 0) activeYear++;
+          if (v > bestDayHours) bestDayHours = v;
+        }
+
+        let currentStreak = 0;
+        let offset = todayHours > 0 ? 0 : 1;
+        while (offset < 365) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - offset);
+          if ((logs[toDateKey(d)] || 0) > 0) {
+            currentStreak++;
+            offset++;
+          } else {
+            break;
+          }
+        }
+
+        let longestStreak = 0;
+        let run = 0;
+        for (let i = 364; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          if ((logs[toDateKey(d)] || 0) > 0) {
+            run++;
+            if (run > longestStreak) longestStreak = run;
+          } else {
+            run = 0;
+          }
+        }
+
+        return {
+          todayHours, weekHours, prevWeekHours, yearHours,
+          activeYear, active30, bestDayHours, currentStreak, longestStreak
+        };
+      }
+
+      function renderPurpleGraph(containerEl, logs, options = {}) {
+        const { editable = false, ownerName = 'You', weeksCount = 52 } = options;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const endDate = new Date(today);
+        endDate.setDate(today.getDate() + (6 - today.getDay()));
+
+        const totalDays = weeksCount * 7;
+        const startDate = new Date(endDate);
+        startDate.setDate(endDate.getDate() - totalDays + 1);
+
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        let monthLabelsHtml = '<div class="flex gap-[3px] pl-7 mb-1.5 text-[10px] font-mono text-white/45">';
+        let lastMonth = -1;
+        for (let w = 0; w < weeksCount; w++) {
+          const colDate = new Date(startDate);
+          colDate.setDate(startDate.getDate() + w * 7);
+          const m = colDate.getMonth();
+          let label = '';
+          if (m !== lastMonth) {
+            label = monthNames[m];
+            lastMonth = m;
+          }
+          monthLabelsHtml += `<div class="w-[12px] overflow-visible whitespace-nowrap">${label}</div>`;
+        }
+        monthLabelsHtml += '</div>';
+
+        let bodyHtml = '<div class="flex items-start gap-1.5">';
+        bodyHtml += `
+          <div class="flex flex-col gap-[3px] w-5 text-[10px] font-mono text-white/35 select-none pt-[1px]">
+            <div class="h-[12px]"></div>
+            <div class="h-[12px] leading-[12px]">Mon</div>
+            <div class="h-[12px]"></div>
+            <div class="h-[12px] leading-[12px]">Wed</div>
+            <div class="h-[12px]"></div>
+            <div class="h-[12px] leading-[12px]">Fri</div>
+            <div class="h-[12px]"></div>
+          </div>
+        `;
+
+        bodyHtml += '<div class="flex gap-[3px]">';
+        for (let w = 0; w < weeksCount; w++) {
+          bodyHtml += '<div class="flex flex-col gap-[3px]">';
+          for (let dow = 0; dow < 7; dow++) {
+            const cellDate = new Date(startDate);
+            cellDate.setDate(startDate.getDate() + w * 7 + dow);
+            const isFuture = cellDate > today;
+            const key = toDateKey(cellDate);
+            const hrs = isFuture ? 0 : Number(logs[key] || 0);
+            const lvl = isFuture ? 0 : getLevel(hrs, state.user.dailyGoal);
+            const opacityCls = isFuture ? 'opacity-20 pointer-events-none' : '';
+            const todayRing = key === getTodayKey() ? 'ring-1 ring-white/80' : '';
+            bodyHtml += `<button type="button" data-cell-date="${key}" data-cell-hours="${hrs}" data-cell-owner="${escapeHtml(ownerName)}" data-editable="${editable ? '1' : '0'}" class="gh-cell lvl-${lvl} ${opacityCls} ${todayRing}" aria-label="${key}: ${hrs} hours"></button>`;
+          }
+          bodyHtml += '</div>';
+        }
+        bodyHtml += '</div></div>';
+
+        containerEl.innerHTML = monthLabelsHtml + bodyHtml;
+      }
+
+      function renderMiniGraphHtml(logs) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const endDate = new Date(today);
+        endDate.setDate(today.getDate() + (6 - today.getDay()));
+        const weeks = 12;
+        const startDate = new Date(endDate);
+        startDate.setDate(endDate.getDate() - weeks * 7 + 1);
+
+        let html = '<div class="flex gap-[2.5px]">';
+        for (let w = 0; w < weeks; w++) {
+          html += '<div class="flex flex-col gap-[2.5px]">';
+          for (let dow = 0; dow < 7; dow++) {
+            const d = new Date(startDate);
+            d.setDate(startDate.getDate() + w * 7 + dow);
+            const isFuture = d > today;
+            const hrs = isFuture ? 0 : Number(logs[toDateKey(d)] || 0);
+            const lvl = isFuture ? 0 : getLevel(hrs, state.user.dailyGoal);
+            html += `<span class="gh-cell-mini lvl-${lvl} ${isFuture ? 'opacity-20' : ''}"></span>`;
+          }
+          html += '</div>';
+        }
+        html += '</div>';
+        return html;
+      }
+
+      const tooltipEl = document.getElementById('graphTooltip');
+      function showTooltipForCell(cell) {
+        const dateKey = cell.getAttribute('data-cell-date');
+        const hrs = Number(cell.getAttribute('data-cell-hours') || 0);
+        const owner = cell.getAttribute('data-cell-owner') || state.user.name;
+        const editable = cell.getAttribute('data-editable') === '1';
+        const rect = cell.getBoundingClientRect();
+
+        let pluginSummary = '';
+        if (editable && state.pluginLogs && state.pluginLogs[dateKey]) {
+          const dayP = state.pluginLogs[dateKey];
+          const bits = [];
+          if (dayP.github) bits.push(`${dayP.github} commits`);
+          const probs = ['leetcode', 'codeforces', 'codechef', 'gfg', 'atcoder'].reduce((s, k) => s + Number(dayP[k] || 0), 0);
+          if (probs > 0) bits.push(`${probs} solved`);
+          if (bits.length) pluginSummary = `<div class="text-[11px] font-mono text-purple-300 mt-0.5">${bits.join(' · ')}</div>`;
+        }
+        tooltipEl.innerHTML = `
+          <div class="font-mono font-semibold text-white/90">${hrs.toFixed(hrs % 1 === 0 ? 0 : 2)}h studied</div>
+          ${pluginSummary}
+          <div class="text-[11px] text-white/60">${escapeHtml(owner)} · ${formatPrettyDate(dateKey)}</div>
+          ${editable ? '<div class="text-[10px] text-white/55 mt-0.5">Click to edit</div>' : ''}
+        `;
+        tooltipEl.style.left = `${rect.left + rect.width / 2}px`;
+        tooltipEl.style.top = `${rect.top}px`;
+        tooltipEl.classList.add('visible');
+      }
+
+      function hideTooltip() { tooltipEl.classList.remove('visible'); }
+
+      document.addEventListener('mouseover', (e) => {
+        const cell = e.target.closest('.gh-cell');
+        if (cell) showTooltipForCell(cell);
+      });
+      document.addEventListener('mouseout', (e) => {
+        if (e.target.closest('.gh-cell')) hideTooltip();
+      });
+      document.addEventListener('click', (e) => {
+        const cell = e.target.closest('.gh-cell');
+        if (cell && cell.getAttribute('data-editable') === '1') {
+          hideTooltip();
+          openLogModal(cell.getAttribute('data-cell-date'));
+        }
+      });
+
+      function scrollGraphsToLatest() {
+        ['primaryGraphScroll', 'compareGraphScroll', 'h2hYouScroll', 'h2hFriendScroll'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.scrollLeft = el.scrollWidth;
+        });
+      }
+
+      function getLeaderboard() {
+        const entries = [
+          {
+            id: 'me', isMe: true, name: state.user.name, handle: state.user.handle,
+            stats: computeStats(state.logs), logs: state.logs
+          },
+          ...state.friends.map((f) => ({
+            id: f.id, isMe: false, name: f.name, handle: f.handle,
+            stats: computeStats(f.logs), logs: f.logs
+          }))
+        ];
+        entries.sort((a, b) => b.stats.weekHours - a.stats.weekHours);
+        return entries;
+      }
+
+      function renderProfileUI() {
+        const avatarHtml = renderAvatarMarkup(state.user);
+        document.getElementById('sidebarAvatar').innerHTML = avatarHtml;
+        document.getElementById('mobileHeaderAvatar').innerHTML = avatarHtml;
+        document.getElementById('h2hYourAvatar').innerHTML = avatarHtml;
+        document.getElementById('profilePreviewAvatar').innerHTML = avatarHtml;
+
+        document.getElementById('sidebarUserName').textContent = state.user.name;
+        document.getElementById('sidebarUserHandle').textContent = `${state.user.handle} · ${state.user.dailyGoal.toFixed(1)}h/d`;
+        document.getElementById('profileHeaderName').textContent = state.user.name;
+
+        const isSignedIn = Boolean(state.user.provider && state.user.email);
+        document.getElementById('desktopSignInBanner').classList.toggle('hidden', isSignedIn);
+
+        document.getElementById('profileHeaderAccount').textContent = isSignedIn
+          ? `${state.user.email} (${state.user.provider === 'apple' ? 'Apple ID' : 'Google'})`
+          : `${state.user.handle} · Guest`;
+
+        document.getElementById('accountStatusPill').textContent = isSignedIn
+          ? (state.user.provider === 'apple' ? 'Apple ID' : 'Google')
+          : 'Guest';
+        document.getElementById('accountSignedOutActions').classList.toggle('hidden', isSignedIn);
+        document.getElementById('accountSignedInRow').classList.toggle('hidden', !isSignedIn);
+        if (isSignedIn) {
+          document.getElementById('accountEmailLabel').textContent = state.user.email;
+          document.getElementById('accountProviderLabel').textContent = state.user.provider === 'apple'
+            ? 'Signed in with Apple ID'
+            : 'Signed in with Google';
+        }
+        document.getElementById('removePhotoBtn').classList.toggle('hidden', !state.user.avatarDataUrl);
+      }
+
+      function renderAvatarPresets() {
+        const row = document.getElementById('avatarPresetsRow');
+        row.innerHTML = DEFAULT_AVATARS.map((av) => {
+          const active = !state.user.avatarDataUrl && state.user.avatarPreset === av.id;
+          return `
+            <button type="button" data-avatar-preset="${av.id}" aria-label="Select default avatar ${av.id}" class="w-9 h-9 rounded-full overflow-hidden border-2 transition ${active ? 'border-white/50 scale-105' : 'border-white/[0.08] hover:border-white/[0.3]'}">
+              ${renderAvatarMarkup({ avatarPreset: av.id, avatarDataUrl: '' })}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderRoutinesOverview() {
+        const el = document.getElementById('overviewRoutinesList');
+        const todayKey = getTodayKey();
+        const doneMap = state.routineCompletions[todayKey] || {};
+
+        if (state.routines.length === 0) {
+          el.innerHTML = '<div class="text-xs text-white/45 py-6 text-center">No study routines yet. Tap Edit Routines to build your daily schedule.</div>';
+          return;
+        }
+
+        el.innerHTML = state.routines.map((r) => {
+          const done = Boolean(doneMap[r.id]);
+          return `
+            <button type="button" data-toggle-routine="${r.id}" class="w-full text-left flex items-center justify-between gap-3 p-2.5 rounded-xl border transition ${done ? 'bg-white/[0.12] border-white/[0.2]' : 'bg-white/[0.025] hover:bg-white/[0.05] border-white/[0.05]'}">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-5 h-5 rounded-md flex items-center justify-center border shrink-0 transition ${done ? 'bg-white border-white text-[#09090B]' : 'border-white/[0.18] bg-transparent'}">
+                  ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                </span>
+                <div class="min-w-0">
+                  <div class="text-xs font-medium truncate ${done ? 'text-white/90 line-through' : 'text-white'}">${escapeHtml(r.title)}</div>
+                  <div class="text-[11px] font-mono text-white/45 mt-0.5">${escapeHtml(r.time || 'Anytime')}</div>
+                </div>
+              </div>
+              <span class="text-xs font-mono tabular shrink-0 ${done ? 'text-white/75' : 'text-white/60'}">${Number(r.hours).toFixed(r.hours % 1 === 0 ? 1 : 2)}h</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderRoutineEditorList() {
+        const el = document.getElementById('routineEditorList');
+        if (state.routines.length === 0) {
+          el.innerHTML = '<div class="text-xs text-white/45 py-3 text-center">No routines configured. Add one below.</div>';
+          return;
+        }
+
+        el.innerHTML = state.routines.map((r) => `
+          <div data-routine-row="${r.id}" class="panel-soft p-3 space-y-2">
+            <div class="flex items-center gap-2">
+              <input type="text" data-edit-r-title="${r.id}" value="${escapeHtml(r.title)}" class="flex-1 bg-[#11111A] border border-white/[0.09] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-white/35" />
+              <button type="button" data-delete-routine="${r.id}" aria-label="Delete routine" class="p-1.5 rounded-lg text-white/50 hover:text-red-300 hover:bg-red-500/10 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" data-edit-r-time="${r.id}" value="${escapeHtml(r.time || '')}" placeholder="Time slot" class="bg-[#11111A] border border-white/[0.09] rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-white/85 focus:outline-none focus:border-white/35" />
+              <input type="number" step="0.25" min="0.25" max="12" data-edit-r-hours="${r.id}" value="${r.hours}" class="bg-[#11111A] border border-white/[0.09] rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-white/85 focus:outline-none focus:border-white/35" />
+            </div>
+          </div>
+        `).join('');
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function renderAll() {
+        const myStats = computeStats(state.logs);
+        const leaderboard = getLeaderboard();
+        const myRankIdx = leaderboard.findIndex((e) => e.isMe);
+        const myRank = myRankIdx >= 0 ? myRankIdx + 1 : 1;
+
+        renderProfileUI();
+
+        const now = new Date();
+        document.getElementById('todayDateLabel').textContent = now.toLocaleDateString('en-US', {
+          weekday: 'long', month: 'long', day: 'numeric'
+        });
+
+        const firstName = (state.user.name || '').trim().split(/\s+/)[0];
+        document.getElementById('overviewGreeting').textContent =
+          firstName && firstName !== 'Guest' ? `${firstName}'s Study Graph` : 'Study Consistency';
+
+        document.getElementById('sidebarFriendsCount').textContent = String(state.friends.length);
+
+        const goalPct = Math.min(100, Math.round((myStats.todayHours / Math.max(0.5, state.user.dailyGoal)) * 100));
+        document.getElementById('statTodayHours').textContent = `${myStats.todayHours.toFixed(1)}h`;
+        document.getElementById('statTodayGoalPct').textContent = `${goalPct}%`;
+        document.getElementById('statTodayBar').style.width = `${goalPct}%`;
+
+        document.getElementById('statStreak').textContent = String(myStats.currentStreak);
+        document.getElementById('statLongestStreak').textContent = `Best: ${myStats.longestStreak} days`;
+
+        document.getElementById('statWeekHours').textContent = `${myStats.weekHours.toFixed(1)}h`;
+        const wkDiff = myStats.weekHours - myStats.prevWeekHours;
+        const wkSign = wkDiff >= 0 ? '+' : '';
+        document.getElementById('statWeekDelta').textContent = `${wkSign}${wkDiff.toFixed(1)}h`;
+        document.getElementById('statWeekAvg').textContent = `Avg: ${(myStats.weekHours / 7).toFixed(1)}h/day`;
+
+        document.getElementById('statRank').textContent = `#${myRank}`;
+        document.getElementById('statRankTotal').textContent = `of ${leaderboard.length}`;
+        if (state.friends.length === 0) {
+          document.getElementById('statRankHint').textContent = 'Add friends to compare';
+        } else if (myRank === 1) {
+          document.getElementById('statRankHint').textContent = 'Leading the circle';
+        } else {
+          const leader = leaderboard[0];
+          const gap = Math.max(0.1, leader.stats.weekHours - myStats.weekHours);
+          document.getElementById('statRankHint').textContent = `${gap.toFixed(1)}h behind ${leader.name}`;
+        }
+
+        const formattedYear = Number.isInteger(myStats.yearHours) ? String(myStats.yearHours) : myStats.yearHours.toFixed(1).replace(/\.0$/, '');
+        document.getElementById('graphYearTotalPill').textContent = `${formattedYear}h in 52 weeks`;
+        document.getElementById('primaryGraphOwnerLabel').textContent = state.user.name;
+        document.getElementById('primaryGraphActiveDays').textContent = `${myStats.activeYear} active days`;
+        renderPurpleGraph(document.getElementById('primaryGraphContainer'), state.logs, {
+          editable: true, ownerName: state.user.name
+        });
+
+        const compareSel = document.getElementById('overviewCompareSelect');
+        const prevVal = state.overviewCompareFriendId || '';
+        compareSel.innerHTML = '<option value="">Solo View</option>' +
+          state.friends.map((f) => `<option value="${f.id}" ${f.id === prevVal ? 'selected' : ''}>vs ${escapeHtml(f.name)}</option>`).join('');
+
+        const compareWrap = document.getElementById('overviewFriendGraphWrap');
+        const comparedFriend = state.friends.find((f) => f.id === state.overviewCompareFriendId);
+        if (comparedFriend) {
+          const fStats = computeStats(comparedFriend.logs);
+          compareWrap.classList.remove('hidden');
+          document.getElementById('compareGraphOwnerLabel').textContent = comparedFriend.name;
+          document.getElementById('compareGraphActiveDays').textContent = `${fStats.activeYear} active days`;
+          const delta = myStats.weekHours - fStats.weekHours;
+          const badge = document.getElementById('compareDeltaBadge');
+          if (delta >= 0) {
+            badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono bg-white/[0.12] text-white/90 border border-white/[0.18]';
+            badge.textContent = `You +${delta.toFixed(1)}h this wk`;
+          } else {
+            badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono bg-white/[0.06] text-[#B8B4CF] border border-white/[0.09]';
+            badge.textContent = `${comparedFriend.name} +${Math.abs(delta).toFixed(1)}h this wk`;
+          }
+          renderPurpleGraph(document.getElementById('compareGraphContainer'), comparedFriend.logs, {
+            editable: false, ownerName: comparedFriend.name
+          });
+        } else {
+          compareWrap.classList.add('hidden');
+        }
+
+        renderRoutinesOverview();
+
+        // Recent Sessions (with delete button)
+        const sessEl = document.getElementById('recentSessionsList');
+        const recent = [...state.sessions].slice(0, 5);
+        if (recent.length === 0) {
+          sessEl.innerHTML = '<div class="text-xs text-white/45 py-6 text-center">No sessions logged yet. Tap + Log or check off a routine.</div>';
+        } else {
+          sessEl.innerHTML = recent.map((s) => `
+            <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/[0.025] border border-white/[0.05]">
+              <div class="min-w-0">
+                <div class="text-[11px] font-mono text-white/45">${s.date === getTodayKey() ? 'Today' : s.date}</div>
+                <div class="text-xs text-white/85 truncate mt-0.5">${escapeHtml(s.note || 'Study session')}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-mono font-medium text-white tabular">+${Number(s.hours).toFixed(s.hours % 1 === 0 ? 1 : 2)}h</span>
+                <button type="button" data-delete-session="${s.id}" aria-label="Delete session" class="p-1 rounded-md text-white/35 hover:text-red-300 hover:bg-red-500/10 transition">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Overview Leaderboard
+        const lbEl = document.getElementById('overviewLeaderboardList');
+        const maxWeek = Math.max(1, ...leaderboard.map((e) => e.stats.weekHours));
+        lbEl.innerHTML = leaderboard.map((entry, idx) => {
+          const pct = Math.round((entry.stats.weekHours / maxWeek) * 100);
+          const avatarCell = entry.isMe
+            ? `<div class="w-8 h-8 rounded-full overflow-hidden border border-white/[0.24] shrink-0">${renderAvatarMarkup(state.user)}</div>`
+            : `<div class="w-8 h-8 rounded-full bg-white/[0.08] text-white/90 flex items-center justify-center text-xs font-mono font-semibold shrink-0">${escapeHtml((entry.name || '?')[0].toUpperCase())}</div>`;
+          return `
+            <div data-pick-friend="${entry.isMe ? '' : entry.id}" class="flex items-center gap-3 p-2.5 rounded-xl ${entry.isMe ? 'bg-white/[0.06] border border-white/[0.14]' : 'bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.05] cursor-pointer'} transition">
+              <span class="w-5 text-xs font-mono text-white/45 text-center">#${idx + 1}</span>
+              ${avatarCell}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-white truncate">${escapeHtml(entry.name)} ${entry.isMe ? '<span class="text-white/75 font-normal">(You)</span>' : ''}</span>
+                  <span class="text-xs font-mono text-white/90 tabular">${entry.stats.weekHours.toFixed(1)}h</span>
+                </div>
+                <div class="mt-1.5 flex items-center gap-2">
+                  <div class="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                    <div class="h-full rounded-full ${entry.isMe ? 'bg-white' : 'bg-white/45'}" style="width:${pct}%"></div>
+                  </div>
+                  <span class="text-[10px] font-mono text-white/45 tabular">${entry.stats.currentStreak}d</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        renderPluginsUI();
+        renderFriendsView(myStats);
+        updateFocusProjections();
+        renderAnalyticsView(myStats);
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+        requestAnimationFrame(scrollGraphsToLatest);
+      }
+
+      function renderFriendsView(myStats) {
+        const h2hCard = document.getElementById('h2hSpotlightCard');
+        if (state.friends.length === 0) {
+          if (h2hCard) h2hCard.classList.add('hidden');
+          document.getElementById('friendsCardsGrid').innerHTML = `
+            <div class="panel p-8 text-center space-y-3 md:col-span-2">
+              <div class="w-11 h-11 mx-auto rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center text-white/75">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <div class="space-y-1 max-w-sm mx-auto">
+                <h3 class="text-sm font-semibold text-white">No study friends yet</h3>
+                <p class="text-xs text-white/50 leading-relaxed">Tap Copy Invite Link to send your friend link, or click Add Friend to paste theirs and compare purple study graphs.</p>
+              </div>
+            </div>
+          `;
+          return;
+        }
+        if (h2hCard) h2hCard.classList.remove('hidden');
+
+        let target = state.friends.find((f) => f.id === state.selectedCompareFriendId);
+        if (!target) {
+          target = state.friends[0];
+          state.selectedCompareFriendId = target.id;
+        }
+
+        const fStats = computeStats(target.logs);
+        document.getElementById('h2hFriendAvatar').textContent = (target.name || 'F')[0].toUpperCase();
+        document.getElementById('h2hTitle').textContent = `${state.user.name} vs ${target.name}`;
+        document.getElementById('h2hYouLabel').textContent = state.user.name;
+        document.getElementById('h2hYouTotal').textContent = `${Math.round(myStats.yearHours)}h · ${myStats.activeYear}d`;
+        document.getElementById('h2hFriendLabel').textContent = target.name;
+        document.getElementById('h2hFriendTotal').textContent = `${Math.round(fStats.yearHours)}h · ${fStats.activeYear}d`;
+
+        const wkDelta = myStats.weekHours - fStats.weekHours;
+        const streakDelta = myStats.currentStreak - fStats.currentStreak;
+        const consistencyYou = Math.round((myStats.active30 / 30) * 100);
+        const consistencyFriend = Math.round((fStats.active30 / 30) * 100);
+
+        document.getElementById('h2hMetricsGrid').innerHTML = `
+          <div class="panel-soft p-3">
+            <div class="text-[11px] text-white/50">Weekly Hours</div>
+            <div class="text-sm font-mono font-semibold text-white mt-1 tabular">${myStats.weekHours.toFixed(1)}h <span class="text-white/35">vs</span> ${fStats.weekHours.toFixed(1)}h</div>
+            <div class="text-[11px] font-mono ${wkDelta >= 0 ? 'text-white/75' : 'text-white/60'} mt-0.5">${wkDelta >= 0 ? `+${wkDelta.toFixed(1)}h ahead` : `${Math.abs(wkDelta).toFixed(1)}h behind`}</div>
+          </div>
+          <div class="panel-soft p-3">
+            <div class="text-[11px] text-white/50">Current Streak</div>
+            <div class="text-sm font-mono font-semibold text-white mt-1 tabular">${myStats.currentStreak}d <span class="text-white/35">vs</span> ${fStats.currentStreak}d</div>
+            <div class="text-[11px] font-mono ${streakDelta >= 0 ? 'text-white/75' : 'text-white/60'} mt-0.5">${streakDelta >= 0 ? `+${streakDelta}d lead` : `${Math.abs(streakDelta)}d behind`}</div>
+          </div>
+          <div class="panel-soft p-3">
+            <div class="text-[11px] text-white/50">30-Day Consistency</div>
+            <div class="text-sm font-mono font-semibold text-white mt-1 tabular">${consistencyYou}% <span class="text-white/35">vs</span> ${consistencyFriend}%</div>
+            <div class="text-[11px] font-mono text-white/45 mt-0.5">${myStats.active30} vs ${fStats.active30} active days</div>
+          </div>
+          <div class="panel-soft p-3">
+            <div class="text-[11px] text-white/50">Today</div>
+            <div class="text-sm font-mono font-semibold text-white mt-1 tabular">${myStats.todayHours.toFixed(1)}h <span class="text-white/35">vs</span> ${fStats.todayHours.toFixed(1)}h</div>
+            <div class="text-[11px] font-mono text-white/45 mt-0.5">Live daily check-in</div>
+          </div>
+        `;
+
+        renderPurpleGraph(document.getElementById('h2hYouGraph'), state.logs, { editable: true, ownerName: state.user.name });
+        renderPurpleGraph(document.getElementById('h2hFriendGraph'), target.logs, { editable: false, ownerName: target.name });
+
+        const gridEl = document.getElementById('friendsCardsGrid');
+        gridEl.innerHTML = state.friends.map((f) => {
+          const st = computeStats(f.logs);
+          const isSelected = f.id === target.id;
+          return `
+            <div class="panel p-4 flex flex-col justify-between gap-3.5 ${isSelected ? 'border-white/[0.3] bg-white/[0.06]' : ''}">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-white/[0.08] border border-white/[0.14] flex items-center justify-center text-sm font-mono font-semibold text-white/90 shrink-0">
+                    ${escapeHtml((f.name || '?')[0].toUpperCase())}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-white truncate">${escapeHtml(f.name)}</div>
+                    <div class="text-xs font-mono text-white/45 truncate">${escapeHtml(f.handle || '')} · ${st.currentStreak}d streak</div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-mono font-semibold text-white/90 tabular">${st.weekHours.toFixed(1)}h</div>
+                  <div class="text-[10px] font-mono text-white/45">this week</div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 pt-1">
+                <div class="overflow-hidden">${renderMiniGraphHtml(f.logs)}</div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button data-compare-friend="${f.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium transition ${isSelected ? 'bg-white text-[#09090B]' : 'bg-white/[0.05] hover:bg-white/[0.12] text-white/90'}">
+                    ${isSelected ? 'Comparing' : 'Compare'}
+                  </button>
+                  <button data-remove-friend="${f.id}" aria-label="Remove friend" class="p-1.5 rounded-lg text-white/45 hover:text-red-300 hover:bg-red-500/10 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAnalyticsView(myStats) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const days = [];
+        let total7 = 0;
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = toDateKey(d);
+          const hrs = Number(state.logs[key] || 0);
+          total7 += hrs;
+          days.push({
+            label: d.toLocaleDateString('en-US', { weekday: 'short' }),
+            hrs,
+            isToday: i === 0
+          });
+        }
+        document.getElementById('analytics7dTotal').textContent = `${total7.toFixed(1)}h total`;
+        const maxH = Math.max(state.user.dailyGoal, ...days.map((d) => d.hrs), 1);
+
+        document.getElementById('weeklyBarChart').innerHTML = days.map((d) => {
+          const pct = Math.max(4, Math.round((d.hrs / maxH) * 100));
+          const lvl = getLevel(d.hrs, state.user.dailyGoal);
+          const barBg = d.hrs === 0 ? 'bg-white/[0.06]' : (lvl >= 3 ? 'bg-white/90' : 'bg-white/45');
+          return `
+            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+              <span class="text-[11px] font-mono text-white/60 tabular">${d.hrs > 0 ? d.hrs.toFixed(1) : '0'}</span>
+              <div class="w-full max-w-[38px] flex-1 flex items-end">
+                <div class="w-full rounded-t-lg ${barBg} transition-all duration-300 ${d.isToday ? 'ring-1 ring-white/60' : ''}" style="height: ${pct}%"></div>
+              </div>
+              <span class="text-[11px] font-mono ${d.isToday ? 'text-white/75 font-semibold' : 'text-white/45'}">${d.label}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Routine progress breakdown
+        const doneMap = state.routineCompletions[getTodayKey()] || {};
+        const rList = document.getElementById('routineBreakdownList');
+        if (state.routines.length === 0) {
+          rList.innerHTML = '<div class="text-xs text-white/45 py-6 text-center">No routines added yet.</div>';
+        } else {
+          rList.innerHTML = state.routines.map((r) => {
+            const done = Boolean(doneMap[r.id]);
+            return `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-white/90 truncate">${escapeHtml(r.title)}</span>
+                  <span class="font-mono ${done ? 'text-white/75' : 'text-white/45'} tabular">${done ? 'Done' : `${r.hours}h`}</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                  <div class="h-full rounded-full bg-white/85 transition-all duration-300" style="width:${done ? 100 : 0}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('consistencyStatsGrid').innerHTML = `
+          <div class="panel-soft p-3.5">
+            <div class="text-[11px] text-white/50">52-Week Total</div>
+            <div class="text-lg font-mono font-semibold text-white mt-1 tabular">${Math.round(myStats.yearHours)}h</div>
+          </div>
+          <div class="panel-soft p-3.5">
+            <div class="text-[11px] text-white/50">Active Days (Yr)</div>
+            <div class="text-lg font-mono font-semibold text-white/90 mt-1 tabular">${myStats.activeYear}</div>
+          </div>
+          <div class="panel-soft p-3.5">
+            <div class="text-[11px] text-white/50">Best Single Day</div>
+            <div class="text-lg font-mono font-semibold text-white mt-1 tabular">${myStats.bestDayHours.toFixed(1)}h</div>
+          </div>
+          <div class="panel-soft p-3.5">
+            <div class="text-[11px] text-white/50">30-Day Rate</div>
+            <div class="text-lg font-mono font-semibold text-white/75 mt-1 tabular">${Math.round((myStats.active30 / 30) * 100)}%</div>
+          </div>
+        `;
+      }
+
+      // Navigation
+      function switchView(viewName) {
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+        });
+        document.querySelectorAll('[data-nav]').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-nav') === viewName);
+        });
+        requestAnimationFrame(scrollGraphsToLatest);
+      }
+
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-nav')));
+      });
+      document.querySelectorAll('[data-nav-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-nav-jump')));
+      });
+
+      // Quick add buttons
+      document.querySelectorAll('[data-quick-add]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const hrs = Number(btn.getAttribute('data-quick-add'));
+          const todayKey = getTodayKey();
+          state.logs[todayKey] = Math.round(((state.logs[todayKey] || 0) + hrs) * 100) / 100;
+          state.sessions.unshift({
+            id: `s_${Date.now()}`, date: todayKey, hours: hrs, note: 'Quick logged study block'
+          });
+          saveState();
+          renderAll();
+          showToast(`Added +${hrs}h to today's purple graph`);
+        });
+      });
+
+      // Toggle routine completion -> auto-log / reverse today's hours
+      document.getElementById('overviewRoutinesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-routine]');
+        if (!btn) return;
+        const rid = btn.getAttribute('data-toggle-routine');
+        const routine = state.routines.find((r) => r.id === rid);
+        if (!routine) return;
+        const todayKey = getTodayKey();
+        if (!state.routineCompletions[todayKey]) state.routineCompletions[todayKey] = {};
+        const wasDone = Boolean(state.routineCompletions[todayKey][rid]);
+        const hrs = Number(routine.hours || 0);
+
+        if (wasDone) {
+          delete state.routineCompletions[todayKey][rid];
+          const updated = Math.max(0, Math.round(((state.logs[todayKey] || 0) - hrs) * 100) / 100);
+          if (updated === 0) delete state.logs[todayKey];
+          else state.logs[todayKey] = updated;
+          showToast(`Unchecked "${routine.title}" (-${hrs}h)`);
+        } else {
+          state.routineCompletions[todayKey][rid] = true;
+          state.logs[todayKey] = Math.round(((state.logs[todayKey] || 0) + hrs) * 100) / 100;
+          state.sessions.unshift({
+            id: `s_${Date.now()}`, date: todayKey, hours: hrs, note: `Routine: ${routine.title}`
+          });
+          showToast(`Completed "${routine.title}" (+${hrs}h)`);
+        }
+        saveState();
+        renderAll();
+      });
+
+      // Delete individual recent session
+      document.getElementById('recentSessionsList').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-session]');
+        if (!delBtn) return;
+        const sid = delBtn.getAttribute('data-delete-session');
+        const sess = state.sessions.find((s) => s.id === sid);
+        if (!sess) return;
+        state.sessions = state.sessions.filter((s) => s.id !== sid);
+        const cur = Number(state.logs[sess.date] || 0);
+        const next = Math.max(0, Math.round((cur - Number(sess.hours || 0)) * 100) / 100);
+        if (next === 0) delete state.logs[sess.date];
+        else state.logs[sess.date] = next;
+        saveState();
+        renderAll();
+        showToast('Session removed');
+      });
+
+      // Routine Editor Modal
+      function openRoutineEditor() {
+        closeModal('settingsModal');
+        renderRoutineEditorList();
+        openModal('routineEditorModal');
+      }
+      document.getElementById('openRoutineEditorBtn').addEventListener('click', openRoutineEditor);
+      document.getElementById('analyticsEditRoutinesBtn').addEventListener('click', openRoutineEditor);
+      document.getElementById('settingsEditRoutinesBtn').addEventListener('click', openRoutineEditor);
+
+      document.getElementById('routineEditorList').addEventListener('input', (e) => {
+        const tId = e.target.getAttribute('data-edit-r-title');
+        const tmId = e.target.getAttribute('data-edit-r-time');
+        const hId = e.target.getAttribute('data-edit-r-hours');
+        const rid = tId || tmId || hId;
+        if (!rid) return;
+        const r = state.routines.find((item) => item.id === rid);
+        if (!r) return;
+        if (tId) r.title = e.target.value;
+        if (tmId) r.time = e.target.value;
+        if (hId) r.hours = Math.max(0.25, Math.min(12, Number(e.target.value || 0.5)));
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('routineEditorList').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-delete-routine]');
+        if (!del) return;
+        const rid = del.getAttribute('data-delete-routine');
+        state.routines = state.routines.filter((r) => r.id !== rid);
+        saveState();
+        renderRoutineEditorList();
+        renderAll();
+        showToast('Routine removed');
+      });
+
+      document.getElementById('addRoutineForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newRoutineTitle').value.trim();
+        const time = document.getElementById('newRoutineTime').value.trim() || 'Anytime';
+        const hours = Math.max(0.25, Math.min(12, Number(document.getElementById('newRoutineHours').value || 1)));
+        if (!title) return;
+        state.routines.push({ id: `r_${Date.now()}`, title, time, hours });
+        document.getElementById('newRoutineTitle').value = '';
+        saveState();
+        renderRoutineEditorList();
+        renderAll();
+        showToast(`Added routine "${title}"`);
+      });
+
+      // Copy Invite Link Buttons
+      function handleCopyInviteLink() {
+        const link = buildInviteLink();
+        copyTextToClipboard(link, 'Friend invite link copied! Send it to add friends.');
+      }
+      document.getElementById('copyInviteLinkBtn').addEventListener('click', handleCopyInviteLink);
+      document.getElementById('overviewCopyInviteBtn').addEventListener('click', handleCopyInviteLink);
+
+      document.getElementById('overviewLeaderboardList').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-pick-friend]');
+        if (!row) return;
+        const fid = row.getAttribute('data-pick-friend');
+        if (fid) {
+          state.selectedCompareFriendId = fid;
+          saveState();
+          renderAll();
+          switchView('friends');
+        }
+      });
+
+      document.getElementById('overviewCompareSelect').addEventListener('change', (e) => {
+        state.overviewCompareFriendId = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('friendsCardsGrid').addEventListener('click', (e) => {
+        const cmpBtn = e.target.closest('[data-compare-friend]');
+        if (cmpBtn) {
+          state.selectedCompareFriendId = cmpBtn.getAttribute('data-compare-friend');
+          saveState();
+          renderAll();
+          return;
+        }
+        const remBtn = e.target.closest('[data-remove-friend]');
+        if (remBtn) {
+          const fid = remBtn.getAttribute('data-remove-friend');
+          const removed = state.friends.find((f) => f.id === fid);
+          state.friends = state.friends.filter((f) => f.id !== fid);
+          if (state.overviewCompareFriendId === fid) state.overviewCompareFriendId = '';
+          if (state.selectedCompareFriendId === fid) {
+            state.selectedCompareFriendId = state.friends[0] ? state.friends[0].id : '';
+          }
+          saveState();
+          renderAll();
+          if (removed) showToast(`Removed ${removed.name} from circle`);
+        }
+      });
+
+
+      // FOCUS TIMER
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 96;
+
+      function formatClock(totalSec) {
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function updateTimerUI() {
+        const displaySec = timerState.mode === 'pomodoro' ? timerState.secondsRemaining : timerState.elapsedSeconds;
+        const formatted = formatClock(displaySec);
+        document.getElementById('timerDisplay').textContent = formatted;
+        document.title = timerState.running ? `${formatted} · Kairo` : 'Kairo — Study Hours & Purple Contribution Graph';
+        document.getElementById('desktopMiniTimerText').textContent = formatted;
+        document.getElementById('mobileMiniTimerPill').textContent = formatted;
+
+        document.getElementById('desktopMiniTimerBanner').classList.toggle('hidden', !timerState.running);
+        document.getElementById('mobileMiniTimerPill').classList.toggle('hidden', !timerState.running);
+
+        const circle = document.getElementById('timerProgressCircle');
+        if (timerState.mode === 'pomodoro') {
+          const total = timerState.presetMinutes * 60;
+          const progress = total > 0 ? (total - timerState.secondsRemaining) / total : 0;
+          circle.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+        } else {
+          const cycleProgress = (timerState.elapsedSeconds % 3600) / 3600;
+          circle.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - cycleProgress));
+        }
+
+        const startBtn = document.getElementById('timerStartPauseBtn');
+        startBtn.innerHTML = timerState.running
+          ? '<i data-lucide="pause" class="w-4 h-4"></i><span>Pause</span>'
+          : '<i data-lucide="play" class="w-4 h-4"></i><span>Start</span>';
+        document.getElementById('timerStatusLabel').textContent = timerState.running
+          ? 'Focusing'
+          : (timerState.elapsedSeconds > 0 ? 'Paused' : 'Ready to focus');
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+        updateFocusProjections();
+      }
+
+      function updateFocusProjections() {
+        const mins = Math.floor(timerState.elapsedSeconds / 60);
+        document.getElementById('focusElapsedReadout').textContent = `${mins} min`;
+        const todayNow = Number(state.logs[getTodayKey()] || 0);
+        const projected = todayNow + timerState.elapsedSeconds / 3600;
+        document.getElementById('focusProjectedToday').textContent = `${projected.toFixed(2)}h`;
+      }
+
+      function stopTimerInterval() {
+        if (timerState.intervalId) {
+          clearInterval(timerState.intervalId);
+          timerState.intervalId = null;
+        }
+        timerState.running = false;
+      }
+
+      function toggleTimer() {
+        if (timerState.running) {
+          stopTimerInterval();
+          updateTimerUI();
+          return;
+        }
+        stopTimerInterval();
+        timerState.running = true;
+        timerState.intervalId = setInterval(() => {
+          timerState.elapsedSeconds += 1;
+          if (timerState.mode === 'pomodoro') {
+            timerState.secondsRemaining = Math.max(0, timerState.secondsRemaining - 1);
+            if (timerState.secondsRemaining === 0) {
+              finishAndLogTimer(true);
+              return;
+            }
+          }
+          updateTimerUI();
+        }, 1000);
+        updateTimerUI();
+      }
+
+      function resetTimer() {
+        stopTimerInterval();
+        timerState.elapsedSeconds = 0;
+        timerState.secondsRemaining = timerState.presetMinutes * 60;
+        updateTimerUI();
+      }
+
+      function finishAndLogTimer(autoCompleted = false) {
+        stopTimerInterval();
+        const mins = Math.max(1, Math.round(timerState.elapsedSeconds / 60));
+        if (timerState.elapsedSeconds < 10 && !autoCompleted) {
+          showToast('Run the timer for at least 10 seconds to log a session');
+          updateTimerUI();
+          return;
+        }
+        const hrs = Math.round((mins / 60) * 100) / 100;
+        const todayKey = getTodayKey();
+        state.logs[todayKey] = Math.round(((state.logs[todayKey] || 0) + hrs) * 100) / 100;
+        const note = document.getElementById('focusNoteInput').value.trim();
+        state.sessions.unshift({
+          id: `s_${Date.now()}`, date: todayKey, hours: hrs,
+          note: note || `${timerState.mode === 'pomodoro' ? 'Pomodoro' : 'Focus'} session (${mins}m)`
+        });
+        document.getElementById('focusNoteInput').value = '';
+        timerState.elapsedSeconds = 0;
+        timerState.secondsRemaining = timerState.presetMinutes * 60;
+        saveState();
+        renderAll();
+        updateTimerUI();
+        showToast(`Logged ${mins}m (${hrs.toFixed(2)}h) to today's purple graph`);
+      }
+
+      document.getElementById('modePomodoroBtn').addEventListener('click', () => {
+        stopTimerInterval();
+        timerState.mode = 'pomodoro';
+        timerState.elapsedSeconds = 0;
+        timerState.secondsRemaining = timerState.presetMinutes * 60;
+        document.getElementById('modePomodoroBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#09090B] transition';
+        document.getElementById('modeStopwatchBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-white/60 hover:text-white transition';
+        document.getElementById('pomodoroPresets').classList.remove('hidden');
+        updateTimerUI();
+      });
+
+      document.getElementById('modeStopwatchBtn').addEventListener('click', () => {
+        stopTimerInterval();
+        timerState.mode = 'stopwatch';
+        timerState.elapsedSeconds = 0;
+        document.getElementById('modeStopwatchBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#09090B] transition';
+        document.getElementById('modePomodoroBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-white/60 hover:text-white transition';
+        document.getElementById('pomodoroPresets').classList.add('hidden');
+        updateTimerUI();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopTimerInterval();
+          timerState.presetMinutes = Number(btn.getAttribute('data-preset'));
+          timerState.elapsedSeconds = 0;
+          timerState.secondsRemaining = timerState.presetMinutes * 60;
+          document.querySelectorAll('.preset-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'preset-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.12] border border-white/[0.24] text-white/90'
+              : 'preset-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.04] border border-white/[0.07] text-white/60 hover:text-white';
+          });
+          updateTimerUI();
+        });
+      });
+
+      document.getElementById('timerStartPauseBtn').addEventListener('click', toggleTimer);
+      document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
+      document.getElementById('timerFinishLogBtn').addEventListener('click', () => finishAndLogTimer(false));
+
+      // MODAL HELPERS
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+      ['authModal', 'routineEditorModal', 'logModal', 'addFriendModal', 'settingsModal'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      // GOOGLE & APPLE ID LOGIN
+      function openAuthModal(provider) {
+        closeModal('settingsModal');
+        if (provider) {
+          selectAuthProvider(provider);
+        } else {
+          document.getElementById('authProviderStep').classList.remove('hidden');
+          document.getElementById('authDetailsForm').classList.add('hidden');
+        }
+        openModal('authModal');
+      }
+
+      function selectAuthProvider(provider) {
+        pendingAuthProvider = provider;
+        document.getElementById('authProviderStep').classList.add('hidden');
+        document.getElementById('authDetailsForm').classList.remove('hidden');
+        document.getElementById('authProviderBadge').textContent = provider === 'apple'
+          ? 'Continue with Apple ID'
+          : 'Continue with Google';
+        document.getElementById('authEmailInput').placeholder = provider === 'apple'
+          ? 'you@icloud.com'
+          : 'you@gmail.com';
+        const curName = state.user.name === 'Guest Profile' ? '' : state.user.name;
+        document.getElementById('authNameInput').value = curName;
+        document.getElementById('authEmailInput').value = state.user.email || '';
+      }
+
+      document.getElementById('desktopSignInBanner').addEventListener('click', () => openAuthModal(null));
+      document.getElementById('continueGoogleBtn').addEventListener('click', () => selectAuthProvider('google'));
+      document.getElementById('continueAppleBtn').addEventListener('click', () => selectAuthProvider('apple'));
+      document.getElementById('settingsGoogleBtn').addEventListener('click', () => openAuthModal('google'));
+      document.getElementById('settingsAppleBtn').addEventListener('click', () => openAuthModal('apple'));
+
+      document.getElementById('authBackBtn').addEventListener('click', () => {
+        document.getElementById('authProviderStep').classList.remove('hidden');
+        document.getElementById('authDetailsForm').classList.add('hidden');
+      });
+
+      document.getElementById('authDetailsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('authNameInput').value.trim();
+        const email = document.getElementById('authEmailInput').value.trim();
+        if (!name || !email) return;
+
+        state.user.name = name;
+        state.user.email = email;
+        state.user.provider = pendingAuthProvider;
+        if (!state.user.handle || state.user.handle === '@guest') {
+          const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16) || 'student';
+          state.user.handle = `@${slug}`;
+        }
+        saveState();
+        renderAll();
+        closeModal('authModal');
+        showToast(`Signed in with ${pendingAuthProvider === 'apple' ? 'Apple ID' : 'Google'} as ${name}`);
+      });
+
+      document.getElementById('signOutBtn').addEventListener('click', () => {
+        state.user.provider = '';
+        state.user.email = '';
+        saveState();
+        renderAll();
+        showToast('Signed out — local study logs kept on device');
+      });
+
+      // PROFILE PHOTO UPLOAD
+      function triggerAvatarUpload() { document.getElementById('avatarFileInput').click(); }
+      document.getElementById('uploadAvatarTrigger').addEventListener('click', triggerAvatarUpload);
+      document.getElementById('uploadAvatarTextBtn').addEventListener('click', triggerAvatarUpload);
+
+      document.getElementById('avatarFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const size = 160;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            state.user.avatarDataUrl = canvas.toDataURL('image/jpeg', 0.84);
+            saveState();
+            renderProfileUI();
+            renderAvatarPresets();
+            renderAll();
+            showToast('Profile picture updated');
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('removePhotoBtn').addEventListener('click', () => {
+        state.user.avatarDataUrl = '';
+        saveState();
+        renderProfileUI();
+        renderAvatarPresets();
+        renderAll();
+        showToast('Reverted to default avatar');
+      });
+
+      document.getElementById('avatarPresetsRow').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-avatar-preset]');
+        if (!btn) return;
+        state.user.avatarPreset = btn.getAttribute('data-avatar-preset');
+        state.user.avatarDataUrl = '';
+        saveState();
+        renderProfileUI();
+        renderAvatarPresets();
+        renderAll();
+      });
+
+      // LOG STUDY MODAL
+      let editingExactDate = false;
+      function openLogModal(dateKey) {
+        const targetDate = dateKey || getTodayKey();
+        editingExactDate = Boolean(dateKey);
+        document.getElementById('logModalTitle').textContent = editingExactDate
+          ? `Edit ${formatPrettyDate(targetDate)}`
+          : 'Log Study Hours';
+        document.getElementById('logDateInput').value = targetDate;
+        const existing = Number(state.logs[targetDate] || 0);
+        document.getElementById('logHoursInput').value = editingExactDate ? String(existing || 1.0) : '1.5';
+        document.getElementById('logNoteInput').value = '';
+        document.getElementById('logClearDayBtn').classList.toggle('hidden', !editingExactDate || existing <= 0);
+        openModal('logModal');
+      }
+
+      document.getElementById('desktopQuickLogBtn').addEventListener('click', () => openLogModal(null));
+      document.getElementById('mobileQuickLogBtn').addEventListener('click', () => openLogModal(null));
+      document.getElementById('overviewAddSessionBtn').addEventListener('click', () => openLogModal(null));
+
+      document.getElementById('logStudyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dateKey = document.getElementById('logDateInput').value;
+        const hrs = Math.max(0, Math.min(24, Number(document.getElementById('logHoursInput').value || 0)));
+        const note = document.getElementById('logNoteInput').value.trim();
+
+        if (editingExactDate) {
+          if (hrs === 0) delete state.logs[dateKey];
+          else state.logs[dateKey] = Math.round(hrs * 100) / 100;
+        } else {
+          state.logs[dateKey] = Math.round(((state.logs[dateKey] || 0) + hrs) * 100) / 100;
+        }
+
+        if (hrs > 0) {
+          state.sessions.unshift({
+            id: `s_${Date.now()}`, date: dateKey, hours: hrs,
+            note: note || (editingExactDate ? 'Updated daily total' : 'Study session')
+          });
+        }
+        saveState();
+        renderAll();
+        closeModal('logModal');
+        showToast(`Saved ${hrs}h for ${dateKey}`);
+      });
+
+      document.getElementById('logClearDayBtn').addEventListener('click', () => {
+        const dateKey = document.getElementById('logDateInput').value;
+        delete state.logs[dateKey];
+        saveState();
+        renderAll();
+        closeModal('logModal');
+        showToast(`Cleared hours for ${dateKey}`);
+      });
+
+      // FIND & ADD FRIEND FROM REAL USER DATA (NO FAKE PROFILE CREATION)
+      let friendSearchTimer = null;
+      let latestFoundUsers = [];
+
+      function addMatchedUserToFriends(user) {
+        if (!user) return;
+        const normHandle = (user.handle || '').trim().toLowerCase();
+        const existing = state.friends.find((f) => (f.handle || '').trim().toLowerCase() === normHandle);
+        if (existing) {
+          existing.name = user.name || existing.name;
+          existing.logs = user.logs || existing.logs;
+          state.selectedCompareFriendId = existing.id;
+          saveState();
+          renderAll();
+          closeModal('addFriendModal');
+          showToast(`Synced ${existing.name}'s latest study graph`);
+          return;
+        }
+        const newFriend = {
+          id: user.id || `f_${Date.now()}`,
+          name: user.name,
+          handle: user.handle,
+          logs: user.logs || {}
+        };
+        state.friends.push(newFriend);
+        state.selectedCompareFriendId = newFriend.id;
+        saveState();
+        renderAll();
+        closeModal('addFriendModal');
+        showToast(`Added ${newFriend.name} to your study circle`);
+      }
+
+      async function runFriendDirectorySearch(query) {
+        const container = document.getElementById('friendSearchResults');
+        if (!container) return;
+        const q = (query || '').trim();
+        container.innerHTML = `<div class="py-5 text-center text-xs text-white/45 font-mono">Searching Kairo user data...</div>`;
+        const matches = await searchUsersInData(q);
+        latestFoundUsers = matches;
+
+        if (!matches.length) {
+          const msg = q
+            ? `No Kairo profile found matching "${escapeHtml(q)}".`
+            : 'No other Kairo profiles found in local or cloud data yet.';
+          const hint = q
+            ? 'Friends must have a Kairo profile (on your cloud server or shared via invite link) before they can be added.'
+            : 'Connect a Cloud Sync server in Profile & Settings or share your invite link to connect with friends.';
+          container.innerHTML = `
+            <div class="rounded-xl bg-white/[0.03] border border-white/[0.07] p-4 text-center space-y-2.5">
+              <p class="text-xs font-medium text-white/80">${msg}</p>
+              <p class="text-[11px] text-white/45 leading-relaxed">${hint}</p>
+              <button type="button" id="emptySearchCopyInviteBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-medium transition">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                <span>Copy My Invite Link</span>
+              </button>
+            </div>
+          `;
+          if (window.lucide) lucide.createIcons();
+          const copyBtn = document.getElementById('emptySearchCopyInviteBtn');
+          if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+              copyTextToClipboard(buildInviteLink(), 'Invite link copied! Send it to your friend.');
+            });
+          }
+          return;
+        }
+
+        container.innerHTML = matches.map((u, idx) => {
+          const alreadyAdded = state.friends.some((f) => (f.handle || '').toLowerCase() === (u.handle || '').toLowerCase());
+          const totalH = Object.values(u.logs || {}).reduce((acc, v) => acc + (Number(v) || 0), 0);
+          const initials = (u.name || 'U').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+          const sourceLabel = u.source === 'cloud' ? 'Cloud' : 'Directory';
+          return `
+            <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-white/[0.08] border border-white/[0.12] flex items-center justify-center text-xs font-mono font-semibold text-white shrink-0">${escapeHtml(initials)}</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-white truncate">${escapeHtml(u.name)}</div>
+                  <div class="text-[11px] font-mono text-white/45 truncate">${escapeHtml(u.handle)} · ${totalH.toFixed(1)}h · ${sourceLabel}</div>
+                </div>
+              </div>
+              <button type="button" data-add-found-idx="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition ${alreadyAdded ? 'bg-white/[0.08] text-white/75 hover:bg-white/[0.14]' : 'bg-white hover:bg-zinc-200 text-[#09090B]'}">
+                ${alreadyAdded ? 'Sync' : 'Add'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-add-found-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-add-found-idx'));
+            addMatchedUserToFriends(latestFoundUsers[idx]);
+          });
+        });
+      }
+
+      document.getElementById('openAddFriendBtn').addEventListener('click', () => {
+        const searchEl = document.getElementById('friendSearchInput');
+        const inviteEl = document.getElementById('friendInvitePasteInput');
+        if (searchEl) searchEl.value = '';
+        if (inviteEl) inviteEl.value = '';
+        openModal('addFriendModal');
+        runFriendDirectorySearch('');
+        if (searchEl) setTimeout(() => searchEl.focus(), 60);
+      });
+
+      document.getElementById('friendSearchInput').addEventListener('input', (e) => {
+        clearTimeout(friendSearchTimer);
+        const val = e.target.value;
+        friendSearchTimer = setTimeout(() => { runFriendDirectorySearch(val); }, 180);
+      });
+
+      document.getElementById('importInviteLinkBtn').addEventListener('click', () => {
+        const pasteInput = document.getElementById('friendInvitePasteInput').value.trim();
+        if (!pasteInput) {
+          showToast('Paste a friend invite link first', 'red');
+          return;
+        }
+        const decoded = extractInvitePayload(pasteInput);
+        if (!decoded || !decoded.name) {
+          showToast('Invalid invite link format', 'red');
+          return;
+        }
+        const handle = decoded.handle || `@${decoded.name.toLowerCase().replace(/\s+/g, '')}`;
+        upsertDirectoryEntry({ name: decoded.name, handle, logs: decoded.logs || {} });
+        addMatchedUserToFriends({
+          id: `f_${Date.now()}`,
+          name: decoded.name,
+          handle,
+          logs: decoded.logs || {}
+        });
+      });
+
+      // PROFILE & SETTINGS MODAL
+      function openSettingsModal() {
+        document.getElementById('settingNameInput').value = state.user.name;
+        document.getElementById('settingHandleInput').value = state.user.handle;
+        document.getElementById('settingBioInput').value = state.user.bio || '';
+        document.getElementById('settingGoalInput').value = String(state.user.dailyGoal);
+        document.getElementById('cloudEndpointInput').value = (state.cloud && state.cloud.endpoint) || '';
+        updateSyncStatusUI('idle');
+        renderAvatarPresets();
+        renderProfileUI();
+        openModal('settingsModal');
+      }
+
+      document.getElementById('desktopSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('mobileSettingsBtn').addEventListener('click', openSettingsModal);
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        const name = document.getElementById('settingNameInput').value.trim() || 'Guest Profile';
+        let handle = document.getElementById('settingHandleInput').value.trim() || '@guest';
+        if (!handle.startsWith('@')) handle = `@${handle}`;
+        const bio = document.getElementById('settingBioInput').value.trim();
+        const goal = Math.max(0.5, Math.min(16, Number(document.getElementById('settingGoalInput').value || 4)));
+
+        state.user.name = name;
+        state.user.handle = handle;
+        state.user.bio = bio;
+        state.user.dailyGoal = goal;
+        const ep = (document.getElementById('cloudEndpointInput').value || '').trim();
+        state.cloud = state.cloud || { endpoint: '', lastSyncedAt: '' };
+        state.cloud.endpoint = ep;
+        saveState();
+        renderAll();
+        closeModal('settingsModal');
+        showToast('Profile saved');
+      });
+
+      document.getElementById('syncNowBtn').addEventListener('click', () => {
+        const ep = (document.getElementById('cloudEndpointInput').value || '').trim();
+        state.cloud = state.cloud || { endpoint: '', lastSyncedAt: '' };
+        state.cloud.endpoint = ep;
+        pushToCloud(true);
+      });
+
+
+      let clearConfirmArmed = false;
+      let clearConfirmTimer = null;
+      const clearBtn = document.getElementById('clearAllDataBtn');
+      clearBtn.addEventListener('click', () => {
+        if (!clearConfirmArmed) {
+          clearConfirmArmed = true;
+          clearBtn.textContent = 'Tap again to confirm clearing all data';
+          clearConfirmTimer = setTimeout(() => {
+            clearConfirmArmed = false;
+            clearBtn.textContent = 'Clear All Data';
+          }, 4000);
+          return;
+        }
+        clearTimeout(clearConfirmTimer);
+        clearConfirmArmed = false;
+        clearBtn.textContent = 'Clear All Data';
+        state = createDefaultState();
+        saveState();
+        renderAll();
+        closeModal('settingsModal');
+        showToast('All local study data cleared');
+      });
+
+
+      // PLUGIN LISTENERS
+      document.getElementById('pluginAutoGraphToggle').addEventListener('change', (e) => {
+        state.pluginAutoLogToGraph = Boolean(e.target.checked);
+        saveState();
+        showToast(state.pluginAutoLogToGraph ? 'Plugin activity will update Purple Graph' : 'Plugin activity tracked separately');
+      });
+
+      document.getElementById('pluginsSyncAllBtn').addEventListener('click', syncAllConnectedPlugins);
+      document.getElementById('overviewSyncPluginsBtn').addEventListener('click', syncAllConnectedPlugins);
+
+      document.addEventListener('input', (e) => {
+        const pid = e.target.getAttribute && e.target.getAttribute('data-plugin-handle');
+        if (!pid || !state.plugins[pid]) return;
+        state.plugins[pid].handle = e.target.value;
+        saveState();
+      });
+
+      document.addEventListener('click', (e) => {
+        const syncBtn = e.target.closest('[data-plugin-sync]');
+        if (syncBtn) {
+          syncSinglePlugin(syncBtn.getAttribute('data-plugin-sync'), false);
+          return;
+        }
+        const incBtn = e.target.closest('[data-plugin-inc]');
+        if (incBtn) {
+          const pid = incBtn.getAttribute('data-plugin-inc');
+          const meta = PLUGIN_CATALOG.find((p) => p.id === pid);
+          const todayKey = getTodayKey();
+          if (state.plugins[pid]) state.plugins[pid].enabled = true;
+          const next = getPluginDayCount(todayKey, pid) + 1;
+          setPluginDayCount(todayKey, pid, next, true);
+          saveState();
+          renderAll();
+          if (meta) showToast(`Logged +1 ${meta.unitSingular} on ${meta.name}`);
+          return;
+        }
+        const decBtn = e.target.closest('[data-plugin-dec]');
+        if (decBtn) {
+          const pid = decBtn.getAttribute('data-plugin-dec');
+          const todayKey = getTodayKey();
+          const next = Math.max(0, getPluginDayCount(todayKey, pid) - 1);
+          setPluginDayCount(todayKey, pid, next, true);
+          saveState();
+          renderAll();
+        }
+      });
+
+      // Close active modal on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        ['authModal', 'routineEditorModal', 'logModal', 'addFriendModal', 'settingsModal'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) closeModal(id);
+        });
+      });
+
+      // Boot
+      checkIncomingInviteHash();
+      renderAll();
+      updateTimerUI();
+      updateSyncStatusUI('idle');
+      pullFromCloud();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

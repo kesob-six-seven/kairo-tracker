@@ -1,0 +1,17 @@
+{
+  "name": "kairo-study-tracker",
+  "version": "1.0.0",
+  "description": "Kairo \u2014 Purple GitHub-style study tracker (Website + PWA + Capacitor Android/iOS app)",
+  "scripts": {
+    "serve": "python3 server.py",
+    "cap:sync": "npx cap sync",
+    "cap:android": "npx cap add android && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

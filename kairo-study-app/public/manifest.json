@@ -1,0 +1,25 @@
+{
+  "name": "Kairo \u2014 Study Hours & Purple Graph Tracker",
+  "short_name": "Kairo",
+  "description": "Track study hours, run focus timers, and compare purple GitHub-style study graphs with friends.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08080A",
+  "theme_color": "#08080A",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

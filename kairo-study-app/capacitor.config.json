@@ -1,0 +1,12 @@
+{
+  "appId": "com.kairo.studytracker",
+  "appName": "Kairo",
+  "webDir": "public",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#08080A"
+  }
+}
