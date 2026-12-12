@@ -144,66 +144,77 @@
     }
 
     header {
-      background: rgba(10, 10, 12, 0.94) !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+      background: rgba(8, 8, 10, 0.96) !important;
+      border-bottom: none !important;
       transform: translateZ(0);
     }
 
     /* Crisp White Pill Primary CTAs */
     #desktopQuickLogBtn,
-    #mobileQuickLogBtn,
     #timerStartPauseBtn,
     #openAddFriendBtn {
       border-radius: 9999px !important;
-      background: #F5F5F7 !important;
+      background: #FFFFFF !important;
       color: #09090B !important;
-      font-weight: 600 !important;
+      font-weight: 700 !important;
     }
 
     #desktopQuickLogBtn:hover,
-    #mobileQuickLogBtn:hover,
     #timerStartPauseBtn:hover,
     #openAddFriendBtn:hover {
-      background: #FFFFFF !important;
+      background: #F4F4F6 !important;
     }
 
-    /* Reference-inspired Floating Dark Pill Bottom Dock with Crisp White Active Pill */
-    .mobile-bottom-nav {
-      padding-bottom: max(12px, var(--safe-bottom));
-      pointer-events: none;
-      transform: translateZ(0);
-    }
-    .mobile-bottom-nav > div {
-      pointer-events: auto;
-      background: rgba(20, 20, 24, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 9999px;
-      padding: 6px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-    }
-    .mobile-tab {
-      border-radius: 9999px;
-      color: rgba(235, 235, 245, 0.5);
-      transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
-    }
-    .mobile-tab:active { transform: scale(0.94); }
-    .mobile-tab.active {
-      background: #F5F5F7 !important;
-      color: #09090B !important;
-    }
-
-    /* 7-Day Interactive Strip Pills */
+    /* 7-Day Interactive Strip Pills (Screenshot-matched matte OLED) */
     .day-pill {
-      background: #131316;
-      border: 1px solid rgba(255, 255, 255, 0.055);
-      border-radius: 18px;
+      background: #111114;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
       transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
     }
     .day-pill.is-today {
-      background: #1F1F26;
-      border-color: rgba(255, 255, 255, 0.16);
+      background: #1D1D24;
+      border-color: rgba(255, 255, 255, 0.20);
     }
     .day-pill:active { transform: scale(0.95); }
+
+    /* Custom Purple Toggle Switch */
+    .kairo-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .kairo-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .kairo-switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #27272E;
+      transition: background-color 160ms ease;
+    }
+    .kairo-switch-thumb {
+      position: absolute;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .kairo-switch input:checked ~ .kairo-switch-track {
+      background: #8B5CF6;
+    }
+    .kairo-switch input:checked ~ .kairo-switch-thumb {
+      transform: translateX(20px);
+    }
 
     /* Signature Purple GitHub Contribution Cells (Sole Color Accent) */
     .gh-cell {
@@ -269,37 +280,44 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
-    /* Floating Minimalist Dark iOS Pill Dock on Mobile */
+    /* Screenshot-Matched Floating Dark Pill Bottom Dock with Crisp White Active Pill */
     .mobile-bottom-nav {
       left: 16px !important;
       right: 16px !important;
-      bottom: calc(12px + var(--safe-bottom)) !important;
-      padding: 6px !important;
-      border-radius: 9999px !important;
-      background: rgba(24, 24, 28, 0.78) !important;
-      backdrop-filter: blur(30px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(30px) saturate(160%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        0 14px 36px rgba(0, 0, 0, 0.65) !important;
+      bottom: calc(14px + var(--safe-bottom)) !important;
+      padding: 0 !important;
+      background: transparent !important;
+      pointer-events: none;
+      transform: translateZ(0);
     }
-
-    .mobile-tab {
-      color: rgba(235, 235, 245, 0.48);
+    .mobile-bottom-nav > div {
+      pointer-events: auto;
+      background: #141418;
+      border: 1px solid rgba(255, 255, 255, 0.11);
       border-radius: 9999px;
-      padding: 6px 4px !important;
-      transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+      padding: 6px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72);
+    }
+    .mobile-tab {
+      color: #8A8A96;
+      border-radius: 9999px;
+      height: 44px;
+      padding: 0 10px !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: color 160ms ease, background-color 160ms ease, transform 120ms ease;
+    }
+    .mobile-tab:active { transform: scale(0.95); }
+    .mobile-tab:not(.active) span {
+      display: none;
     }
     .mobile-tab.active {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
-    }
-
-    input, select, textarea {
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      flex: 1.45;
+      color: #09090B !important;
+      background: #FFFFFF !important;
+      font-weight: 700;
     }
 
     #graphTooltip {
@@ -324,7 +342,7 @@
 
     .timer-ring-progress {
       transition: stroke-dashoffset 0.35s linear;
-      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.28));
+      filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.38));
     }
 
     @media (max-width: 1023px) {
@@ -435,28 +453,28 @@
     </aside>
 
     <!-- Mobile Top Header -->
-    <header style="padding-top: max(0.75rem, env(safe-area-inset-top, 0px));" class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 pb-3 bg-[#09090E]/85 backdrop-blur-xl border-b border-white/[0.06]">
+    <header style="padding-top: max(0.85rem, env(safe-area-inset-top, 0px));" class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 pb-2.5">
       <div class="flex items-center gap-2.5">
-        <div class="grid grid-cols-2 gap-[2.5px] p-1 rounded-lg bg-white/[0.04] border border-white/[0.08]">
-          <span class="w-2 h-2 rounded-[2px] bg-[#341D63]"></span>
-          <span class="w-2 h-2 rounded-[2px] bg-[#8B5CF6]"></span>
-          <span class="w-2 h-2 rounded-[2px] bg-[#5E26B8]"></span>
-          <span class="w-2 h-2 rounded-[2px] bg-[#C4B5FD]"></span>
+        <div class="grid grid-cols-2 gap-[3px] p-1.5 rounded-[10px] bg-[#141418] border border-white/[0.10]">
+          <span class="w-2 h-2 rounded-[2.5px] bg-[#341D63]"></span>
+          <span class="w-2 h-2 rounded-[2.5px] bg-[#8B5CF6]"></span>
+          <span class="w-2 h-2 rounded-[2.5px] bg-[#5E26B8]"></span>
+          <span class="w-2 h-2 rounded-[2.5px] bg-[#C4B5FD]"></span>
         </div>
-        <span class="text-[15px] font-semibold tracking-tight text-white">Kairo</span>
-        <span id="mobileMiniTimerPill" class="hidden ml-1 px-2 py-0.5 rounded-full bg-white/[0.08] border border-white/[0.18] text-[11px] font-mono text-white/90 tabular">00:00</span>
+        <span class="text-[19px] font-bold tracking-tight text-white">Kairo</span>
+        <span id="mobileMiniTimerPill" class="hidden ml-1 px-2 py-0.5 rounded-full bg-[#1B1B22] border border-[#8B5CF6]/40 text-[11px] font-mono text-[#C4B5FD] tabular">00:00</span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="mobileSignInBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-xs font-medium text-white transition">
+        <button id="mobileSignInBtn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#16161B] hover:bg-[#1F1F26] border border-white/[0.09] text-xs font-semibold text-white/85 transition">
           <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
           <span>Sign in</span>
         </button>
-        <button id="mobileQuickLogBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-medium transition">
+        <button id="mobileQuickLogBtn" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#16161B] hover:bg-[#1F1F26] border border-white/[0.09] text-xs font-semibold text-white transition">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span>Log</span>
         </button>
-        <button id="mobileSettingsBtn" aria-label="Profile and Account" class="p-0.5 rounded-full border border-white/[0.2] hover:border-white/50 transition">
-          <div id="mobileHeaderAvatar" class="w-7 h-7 rounded-full overflow-hidden bg-[#18181C]"></div>
+        <button id="mobileSettingsBtn" aria-label="Profile and Account" class="p-0.5 rounded-full border border-white/[0.16] hover:border-white/40 transition">
+          <div id="mobileHeaderAvatar" class="w-8 h-8 rounded-full overflow-hidden bg-[#202026]"></div>
         </button>
       </div>
     </header>
@@ -465,61 +483,80 @@
     <main class="flex-1 lg:pl-60 w-full min-w-0">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-7 main-content-pad space-y-5">
 
-        <!-- VIEW 1: OVERVIEW (MATTE OLED BENTO) -->
-        <section id="view-overview" class="view-section space-y-4">
-          <!-- 7-Day Interactive Strip (inspired by modern native trackers) -->
+        <!-- VIEW 1: OVERVIEW (SCREENSHOT-MATCHED MATTE OLED BENTO) -->
+        <section id="view-overview" class="view-section space-y-3.5">
+          <!-- 7-Day Interactive Strip -->
           <div id="overviewWeekStrip" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
 
-          <!-- Oversized Hero Metric + Start Focus Pill -->
-          <div class="flex items-end justify-between gap-3 pt-1">
-            <div>
-              <p id="todayDateLabel" class="text-[11px] font-mono uppercase tracking-wider text-white/45"></p>
-              <div class="flex items-baseline gap-2.5 mt-0.5">
-                <span id="statTodayHours" class="text-4xl sm:text-5xl font-semibold tracking-tight tabular text-white leading-none">0.0h</span>
-                <span id="statTodayGoalPct" class="text-xs font-mono text-white/45">0%</span>
+          <!-- Today's Focus Hero Card -->
+          <div class="panel p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h1 id="overviewGreeting" class="text-xs font-semibold text-[#8E8E98]">Today's Focus</h1>
+                  <span id="todayDateLabel" class="hidden sm:inline text-[11px] font-mono text-white/35"></span>
+                </div>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="statTodayHours" class="text-[44px] sm:text-5xl font-extrabold tracking-tight tabular text-white leading-none">0.0h</span>
+                  <span id="statTodayGoalTarget" class="text-sm font-semibold text-[#8E8E98] tabular">/ 4.0h</span>
+                </div>
               </div>
-              <h1 id="overviewGreeting" class="text-xs text-white/45 mt-1.5">Today's focused study</h1>
+              <span id="statTodayGoalPct" class="px-3 py-1 rounded-full bg-[#1B1B22] border border-[#8B5CF6]/40 text-xs font-bold text-[#C4B5FD] tabular shrink-0">0%</span>
             </div>
-            <button id="overviewStartFocusBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-semibold transition shrink-0">
-              <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+            <button id="overviewStartFocusBtn" type="button" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-white hover:bg-[#F4F4F6] active:scale-[0.99] text-[#09090B] text-sm font-bold transition">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
               <span>Start Focus</span>
             </button>
           </div>
 
-          <!-- 2-Column Bento: 7-Day Rounded Bar Chart + Streak & Goal Progress -->
+          <!-- 2-Column Bento: This Week + Streak -->
           <div class="grid grid-cols-2 gap-3">
-            <div class="panel p-4 flex flex-col justify-between gap-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs text-white/50">This Week</span>
-                <span id="statWeekHours" class="text-sm font-semibold font-mono tabular text-white">0.0h</span>
+            <div class="panel p-4 flex flex-col justify-between gap-2.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-semibold text-[#8E8E98]">This Week</span>
+                <span id="statWeekDelta" class="text-[11px] font-bold text-[#C4B5FD] tabular">7d</span>
               </div>
-              <div id="overviewWeekBars" class="grid grid-cols-7 items-end gap-1.5 h-16 pt-2"></div>
+              <div id="statWeekHours" class="text-2xl sm:text-[26px] font-extrabold tracking-tight tabular text-white leading-none">0.0h</div>
+              <div id="overviewWeekBars" class="grid grid-cols-7 items-end gap-1.5 h-14 pt-1"></div>
             </div>
 
-            <div class="panel p-4 flex flex-col justify-between gap-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs text-white/50">Streak</span>
-                <span id="graphYearTotalPill" class="text-[10px] font-mono text-white/40 tabular">0h in 52 weeks</span>
-              </div>
+            <div class="panel p-4 flex flex-col justify-between gap-2.5">
               <div>
-                <div class="text-2xl sm:text-3xl font-semibold font-mono tabular text-white leading-none"><span id="statStreak">0</span><span class="text-sm font-normal text-white/45 ml-1">days</span></div>
-                <div class="mt-3 h-2 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                <div class="text-xs font-semibold text-[#8E8E98]">Streak</div>
+                <div class="text-2xl sm:text-[26px] font-extrabold tracking-tight tabular text-white leading-none mt-1.5">
+                  <span id="statStreak">0</span><span class="text-sm font-semibold text-[#8E8E98] ml-1">days</span>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span id="statBestStreakInline" class="text-[#8E8E98]">Best: 0d</span>
+                  <span id="statStreakPctInline" class="font-semibold text-white/85 tabular">0%</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-[#222228] overflow-hidden">
                   <div id="statTodayBar" class="h-full rounded-full bg-gradient-to-r from-[#6D28D9] to-[#C4B5FD] transition-all duration-300" style="width: 0%"></div>
                 </div>
+                <div id="statStreakSubLabel" class="text-[10.5px] text-[#71717A] truncate">Auto-synced · Local</div>
               </div>
             </div>
           </div>
 
-          <!-- 52-Week Contribution Graph + Inline Coding Pills -->
-          <div class="panel p-4 sm:p-5 space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
+          <!-- Contribution Graph + Inline Coding Pills -->
+          <div class="panel p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-2 min-w-0">
-                <span id="primaryGraphOwnerLabel" class="text-xs font-semibold text-white/90 truncate">You</span>
-                <span id="primaryGraphActiveDays" class="text-[11px] font-mono text-white/40 shrink-0">0 active days</span>
+                <span class="text-[13px] font-bold text-white tracking-tight">Contribution Graph</span>
+                <span id="primaryGraphOwnerLabel" class="hidden">You</span>
+                <span id="primaryGraphActiveDays" class="hidden sm:inline text-[11px] font-mono text-white/35">0 active days</span>
               </div>
-              <select id="overviewCompareSelect" aria-label="Compare with friend" class="bg-[#1A1A1F] border border-white/[0.08] rounded-xl px-2.5 py-1 text-xs text-white/85 focus:outline-none focus:border-white/30">
-                <option value="">Solo</option>
-              </select>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <div id="overviewPluginsGrid" class="flex items-center gap-1.5 flex-wrap"></div>
+                <button id="overviewSyncPluginsBtn" type="button" title="Sync coding platforms" class="p-1.5 rounded-full bg-[#1B1B20] border border-white/[0.08] text-white/55 hover:text-white transition">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                </button>
+                <select id="overviewCompareSelect" aria-label="Compare with friend" class="bg-[#1B1B20] border border-white/[0.08] rounded-full px-2.5 py-1 text-[11px] font-semibold text-white/80 focus:outline-none focus:border-white/30">
+                  <option value="">Solo</option>
+                </select>
+              </div>
             </div>
 
             <div id="primaryGraphScroll" class="graph-scroll pb-1">
@@ -529,7 +566,7 @@
             <div id="overviewFriendGraphWrap" class="hidden pt-3 border-t border-white/[0.06] space-y-1.5">
               <div class="flex items-center justify-between text-[11px]">
                 <div class="flex items-center gap-2">
-                  <span id="compareGraphOwnerLabel" class="font-medium text-white/75">Friend</span>
+                  <span id="compareGraphOwnerLabel" class="font-semibold text-white/85">Friend</span>
                   <span id="compareDeltaBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono"></span>
                 </div>
                 <span id="compareGraphActiveDays" class="font-mono text-white/40">0 active days</span>
@@ -539,14 +576,9 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <div id="overviewPluginsGrid" class="flex items-center gap-1.5 flex-wrap"></div>
-                <button id="overviewSyncPluginsBtn" type="button" title="Sync coding platforms" class="p-1 rounded-lg text-white/45 hover:text-white hover:bg-white/[0.08] transition">
-                  <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-                </button>
-              </div>
-              <div class="flex items-center gap-1.5 text-[10px] text-white/40">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-[#71717A] pt-1">
+              <span id="graphYearTotalPill" class="tabular">0h logged this year</span>
+              <div class="flex items-center gap-1 text-[10px]">
                 <span>Less</span>
                 <span class="gh-cell-mini lvl-0"></span>
                 <span class="gh-cell-mini lvl-1"></span>
@@ -558,162 +590,171 @@
             </div>
           </div>
 
-          <!-- Clean 2-Column List Section: Routines + Recent -->
+          <!-- Daily Routines & Recent -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-            <div class="panel p-4 lg:col-span-6 space-y-3">
+            <div class="panel p-4 lg:col-span-6 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <h2 class="text-xs font-semibold uppercase tracking-wider text-white/55">Routines</h2>
-                <button id="openRoutineEditorBtn" class="text-xs font-medium text-white/55 hover:text-white transition">Edit</button>
+                <h2 class="text-[13px] font-bold text-white">Daily Routines</h2>
+                <div class="flex items-center gap-2.5">
+                  <span id="overviewRoutinesCount" class="text-[11px] font-semibold text-[#8E8E98]">0 / 0 done</span>
+                  <button id="openRoutineEditorBtn" class="text-xs font-semibold text-[#C4B5FD] hover:text-white transition">Edit</button>
+                </div>
               </div>
-              <div id="overviewRoutinesList" class="space-y-1.5"></div>
+              <div id="overviewRoutinesList" class="space-y-2"></div>
             </div>
 
-            <div class="panel p-4 lg:col-span-6 space-y-3">
+            <div class="panel p-4 lg:col-span-6 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <h2 class="text-xs font-semibold uppercase tracking-wider text-white/55">Recent</h2>
-                <button id="overviewAddSessionBtn" class="text-xs font-medium text-white/55 hover:text-white transition">+ Log</button>
+                <h2 class="text-[13px] font-bold text-white">Recent Sessions</h2>
+                <button id="overviewAddSessionBtn" class="text-xs font-semibold text-[#C4B5FD] hover:text-white transition">+ Log</button>
               </div>
-              <div id="recentSessionsList" class="space-y-1.5"></div>
+              <div id="recentSessionsList" class="space-y-2"></div>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 2: FOCUS TIMER -->
-        <section id="view-focus" class="view-section hidden space-y-5">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-xs font-mono uppercase tracking-wider text-white/50">Deep Work</p>
-              <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-0.5">Focus Session</h1>
-            </div>
-            <div class="inline-flex p-1 rounded-xl bg-[#121215] border border-white/[0.07]">
-              <button id="modePomodoroBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#09090B] transition">Pomodoro</button>
-              <button id="modeStopwatchBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-white/60 hover:text-white transition">Stopwatch</button>
+        <!-- VIEW 2: FOCUS MODE (SCREENSHOT-MATCHED) -->
+        <section id="view-focus" class="view-section hidden space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Focus Mode</h1>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#16161B] border border-white/[0.09] text-xs font-semibold text-white/85 shrink-0">
+              <span class="w-2 h-2 rounded-full bg-[#8B5CF6]"></span>
+              <span>Auto-recording</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div class="panel p-6 sm:p-8 lg:col-span-7 flex flex-col items-center justify-center text-center space-y-6">
-              <div id="pomodoroPresets" class="flex items-center gap-2">
-                <button data-preset="25" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.12] border border-white/[0.24] text-white/90">25m</button>
-                <button data-preset="50" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.04] border border-white/[0.07] text-white/60 hover:text-white">50m</button>
-                <button data-preset="90" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.04] border border-white/[0.07] text-white/60 hover:text-white">90m</button>
-              </div>
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#131316] border border-white/[0.07]">
+            <button id="modePomodoroBtn" class="py-2.5 rounded-full text-xs font-bold bg-white text-[#09090B] transition">Pomodoro</button>
+            <button id="modeStopwatchBtn" class="py-2.5 rounded-full text-xs font-semibold text-[#8E8E98] hover:text-white transition">Stopwatch</button>
+          </div>
 
-              <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+          <div id="pomodoroPresets" class="grid grid-cols-3 gap-2.5">
+            <button data-preset="25" class="preset-btn py-2.5 rounded-2xl text-xs font-bold bg-[#1D1D24] border border-[#C4B5FD]/45 text-white transition">25 min</button>
+            <button data-preset="50" class="preset-btn py-2.5 rounded-2xl text-xs font-semibold bg-[#131316] border border-white/[0.07] text-[#8E8E98] hover:text-white transition">50 min</button>
+            <button data-preset="90" class="preset-btn py-2.5 rounded-2xl text-xs font-semibold bg-[#131316] border border-white/[0.07] text-[#8E8E98] hover:text-white transition">90 min</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="panel p-6 sm:p-8 lg:col-span-7 flex flex-col items-center justify-center text-center space-y-6">
+              <div class="relative w-56 h-56 sm:w-60 sm:h-60 flex items-center justify-center">
                 <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
-                  <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"></circle>
-                  <circle id="timerProgressCircle" class="timer-ring-progress" cx="110" cy="110" r="96" fill="none" stroke="url(#violetGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
+                  <circle cx="110" cy="110" r="96" fill="none" stroke="#222228" stroke-width="12"></circle>
+                  <circle id="timerProgressCircle" class="timer-ring-progress" cx="110" cy="110" r="96" fill="none" stroke="url(#violetGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
                   <defs>
                     <linearGradient id="violetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#FFFFFF" />
-                      <stop offset="55%" stop-color="#D4D4D8" />
-                      <stop offset="100%" stop-color="#71717A" />
+                      <stop offset="0%" stop-color="#6D28D9" />
+                      <stop offset="55%" stop-color="#8B5CF6" />
+                      <stop offset="100%" stop-color="#C4B5FD" />
                     </linearGradient>
                   </defs>
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <span id="timerDisplay" class="text-4xl sm:text-5xl font-semibold font-mono tabular tracking-tight text-white">25:00</span>
-                  <span id="timerStatusLabel" class="text-xs font-mono text-white/75 mt-2">Ready to focus</span>
+                  <span id="timerDisplay" class="text-[42px] sm:text-5xl font-extrabold font-mono tabular tracking-tight text-white leading-none">25:00</span>
+                  <span id="timerStatusLabel" class="text-xs font-semibold text-[#C4B5FD] mt-2.5">Ready to focus</span>
                 </div>
               </div>
 
-              <div class="flex items-center gap-3">
-                <button id="timerStartPauseBtn" class="px-6 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-sm font-medium flex items-center gap-2 transition shadow-[0_0_24px_rgba(124,58,237,0.35)]">
+              <div class="flex items-center gap-2.5 w-full max-w-sm">
+                <button id="timerStartPauseBtn" class="flex-1 py-3 px-5 rounded-full bg-white hover:bg-[#F4F4F6] text-[#09090B] text-sm font-bold flex items-center justify-center gap-2 transition">
                   <i data-lucide="play" class="w-4 h-4"></i>
                   <span>Start</span>
                 </button>
-                <button id="timerFinishLogBtn" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-sm font-medium text-white/90 transition">
-                  Finish &amp; Log
+                <button id="timerFinishLogBtn" class="flex-1 py-3 px-4 rounded-full bg-[#1B1B20] hover:bg-[#23232A] border border-white/[0.09] text-sm font-semibold text-white flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  <span>Finish &amp; Save</span>
                 </button>
-                <button id="timerResetBtn" aria-label="Reset timer" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] text-white/60 hover:text-white transition">
+                <button id="timerResetBtn" aria-label="Reset timer" class="p-3 rounded-full bg-[#1B1B20] hover:bg-[#23232A] border border-white/[0.09] text-[#8E8E98] hover:text-white transition shrink-0">
                   <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                 </button>
               </div>
             </div>
 
-            <div class="panel p-5 lg:col-span-5 space-y-5">
+            <div class="panel p-5 lg:col-span-5 space-y-4">
               <div>
-                <label for="focusNoteInput" class="block text-sm font-semibold text-white mb-1">Session Note</label>
-                <p class="text-xs text-white/50 mb-2.5">Optionally note what you are working on</p>
-                <input id="focusNoteInput" type="text" placeholder="e.g., Chapter 4 review, practice set..." class="w-full bg-[#121215] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
+                <label for="focusNoteInput" class="block text-[13px] font-bold text-white mb-1">Session Note</label>
+                <p class="text-xs text-[#71717A] mb-2.5">Wall-clock accurate even when screen locks</p>
+                <input id="focusNoteInput" type="text" placeholder="e.g., Dynamic Programming, Backend API..." class="w-full bg-[#1A1A1F] border border-white/[0.08] rounded-2xl px-3.5 py-2.5 text-sm text-white placeholder-[#71717A] focus:outline-none focus:border-[#8B5CF6]/60" />
               </div>
 
-              <div class="panel-soft p-3.5 space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="text-white/60">Elapsed this session</span>
-                  <span id="focusElapsedReadout" class="font-mono text-white/90 tabular">0 min</span>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between px-3.5 py-3 rounded-2xl bg-[#1A1A1F]">
+                  <span class="text-xs font-medium text-[#8E8E98]">Elapsed this session</span>
+                  <span id="focusElapsedReadout" class="text-xs font-mono font-bold text-white tabular">0 min</span>
                 </div>
-                <div class="flex items-center justify-between text-xs">
-                  <span class="text-white/60">Today's total after logging</span>
-                  <span id="focusProjectedToday" class="font-mono text-white tabular">0.0h</span>
+                <div class="flex items-center justify-between px-3.5 py-3 rounded-2xl bg-[#1A1A1F]">
+                  <span class="text-xs font-medium text-[#8E8E98]">Today's total after saving</span>
+                  <span id="focusProjectedToday" class="text-xs font-mono font-bold text-[#C4B5FD] tabular">0.0h</span>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- VIEW: CODING PLUGINS -->
-        <section id="view-plugins" class="view-section hidden space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <p class="text-xs font-mono uppercase tracking-wider text-white/50">Integrations</p>
-              <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-0.5">Coding Plugins</h1>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-xs text-white/80 cursor-pointer select-none">
-                <input id="pluginAutoGraphToggle" type="checkbox" class="accent-white rounded" />
-                <span>Log activity to Contribution Graph</span>
-              </label>
-              <button id="pluginsSyncAllBtn" type="button" class="px-3.5 py-2 rounded-full bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-semibold flex items-center gap-1.5 transition">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                <span>Sync Connected</span>
-              </button>
-            </div>
+        <!-- VIEW: CODING SYNC (SCREENSHOT-MATCHED) -->
+        <section id="view-plugins" class="view-section hidden space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Coding Sync</h1>
+            <button id="pluginsSyncAllBtn" type="button" class="px-3.5 py-2 rounded-full bg-white hover:bg-[#F4F4F6] text-[#09090B] text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Sync All</span>
+            </button>
           </div>
 
-          <!-- Today's Coding Totals Summary -->
+          <!-- 2x2 KPI Bento Grid -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="panel p-4">
-              <div class="text-xs text-white/50">GitHub Commits</div>
-              <div id="pluginStatCommits" class="text-2xl font-semibold font-mono tabular text-white mt-1.5">0</div>
-              <div class="text-[11px] font-mono text-white/40 mt-1">today</div>
+              <div class="text-xs font-semibold text-[#8E8E98]">GitHub Commits</div>
+              <div id="pluginStatCommits" class="text-[26px] font-extrabold tracking-tight tabular text-white mt-1 leading-none">0</div>
+              <div class="text-[11px] text-[#71717A] mt-1.5">Logged today</div>
             </div>
             <div class="panel p-4">
-              <div class="text-xs text-white/50">Problems Solved</div>
-              <div id="pluginStatProblems" class="text-2xl font-semibold font-mono tabular text-white mt-1.5">0</div>
-              <div class="text-[11px] font-mono text-white/40 mt-1">across all platforms</div>
+              <div class="text-xs font-semibold text-[#8E8E98]">Problems Solved</div>
+              <div id="pluginStatProblems" class="text-[26px] font-extrabold tracking-tight tabular text-white mt-1 leading-none">0</div>
+              <div class="text-[11px] text-[#71717A] mt-1.5">LC · CF · AC</div>
             </div>
             <div class="panel p-4">
-              <div class="text-xs text-white/50">Connected Platforms</div>
-              <div id="pluginStatConnected" class="text-2xl font-semibold font-mono tabular text-white mt-1.5">0</div>
-              <div class="text-[11px] font-mono text-white/40 mt-1">of 6 available</div>
+              <div class="text-xs font-semibold text-[#8E8E98]">Connected</div>
+              <div class="text-[26px] font-extrabold tracking-tight tabular text-white mt-1 leading-none">
+                <span id="pluginStatConnected">0</span> <span class="text-sm font-semibold text-[#71717A]">/ 6</span>
+              </div>
+              <div class="text-[11px] text-[#C4B5FD] mt-1.5">Live APIs ready</div>
             </div>
             <div class="panel p-4">
-              <div class="text-xs text-white/50">7-Day Coding Total</div>
-              <div id="pluginStatWeekTotal" class="text-2xl font-semibold font-mono tabular text-white mt-1.5">0</div>
-              <div class="text-[11px] font-mono text-white/40 mt-1">commits &amp; problems</div>
+              <div class="text-xs font-semibold text-[#8E8E98]">7-Day Activity</div>
+              <div id="pluginStatWeekTotal" class="text-[26px] font-extrabold tracking-tight tabular text-white mt-1 leading-none">0</div>
+              <div class="text-[11px] text-[#71717A] mt-1.5">Auto-merged</div>
             </div>
           </div>
 
-          <!-- 6 Coding Platform Plugin Cards -->
-          <div id="pluginsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+          <!-- Dedicated Purple Switch Card -->
+          <label class="panel px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <div>
+              <div class="text-[13px] font-bold text-white">Log to Contribution Graph</div>
+              <div class="text-[11px] text-[#71717A] mt-0.5">Automatically count coding activity</div>
+            </div>
+            <span class="kairo-switch">
+              <input id="pluginAutoGraphToggle" type="checkbox" />
+              <span class="kairo-switch-track"></span>
+              <span class="kairo-switch-thumb"></span>
+            </span>
+          </label>
+
+          <!-- 6 Coding Platform Cards -->
+          <div id="pluginsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </section>
 
-        <!-- VIEW 3: FRIENDS COMPARISON -->
-        <section id="view-friends" class="view-section hidden space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <p class="text-xs font-mono uppercase tracking-wider text-white/50">Accountability</p>
-              <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-0.5">Friends &amp; Head-to-Head</h1>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button id="copyInviteLinkBtn" class="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-medium text-white/90 flex items-center gap-1.5 transition">
+        <!-- VIEW 3: FRIENDS COMPARISON (SCREENSHOT-MATCHED) -->
+        <section id="view-friends" class="view-section hidden space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Friends</h1>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="copyInviteLinkBtn" class="px-3 py-2 rounded-full bg-[#16161B] hover:bg-[#1F1F26] border border-white/[0.09] text-xs font-semibold text-white/90 flex items-center gap-1.5 transition">
                 <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                <span>Copy Invite Link</span>
+                <span>Invite Link</span>
               </button>
-              <button id="openAddFriendBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-medium flex items-center gap-1.5 transition">
-                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                <span>Add Friend</span>
+              <button id="openAddFriendBtn" class="px-3.5 py-2 rounded-full bg-white hover:bg-[#F4F4F6] text-[#09090B] text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Search</span>
               </button>
             </div>
           </div>
@@ -800,28 +841,28 @@
       </div>
     </main>
 
-    <!-- Mobile Bottom Navigation -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 mobile-bottom-nav px-3 pt-2.5" aria-label="Mobile navigation">
-      <div class="grid grid-cols-5 gap-0.5 max-w-md mx-auto">
-        <button data-nav="overview" class="mobile-tab active flex flex-col items-center gap-1 py-1">
-          <i data-lucide="layout-grid" class="w-4 h-4"></i>
-          <span class="text-[10px] font-medium">Today</span>
+    <!-- Mobile Bottom Navigation (Screenshot-matched Floating Pill Dock) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 mobile-bottom-nav" aria-label="Mobile navigation">
+      <div class="flex items-center gap-1 max-w-md mx-auto">
+        <button data-nav="overview" class="mobile-tab active flex-1" aria-label="Today">
+          <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
+          <span class="text-xs font-bold">Today</span>
         </button>
-        <button data-nav="focus" class="mobile-tab flex flex-col items-center gap-1 py-1">
-          <i data-lucide="timer" class="w-4 h-4"></i>
-          <span class="text-[10px] font-medium">Focus</span>
+        <button data-nav="focus" class="mobile-tab flex-1" aria-label="Focus">
+          <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
+          <span class="text-xs font-bold">Focus</span>
         </button>
-        <button data-nav="plugins" class="mobile-tab flex flex-col items-center gap-1 py-1">
-          <i data-lucide="blocks" class="w-4 h-4"></i>
-          <span class="text-[10px] font-medium">Plugins</span>
+        <button data-nav="plugins" class="mobile-tab flex-1" aria-label="Sync">
+          <i data-lucide="code-2" class="w-4 h-4 shrink-0"></i>
+          <span class="text-xs font-bold">Sync</span>
         </button>
-        <button data-nav="friends" class="mobile-tab flex flex-col items-center gap-1 py-1">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          <span class="text-[10px] font-medium">Friends</span>
+        <button data-nav="friends" class="mobile-tab flex-1" aria-label="Friends">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span class="text-xs font-bold">Friends</span>
         </button>
-        <button data-nav="analytics" class="mobile-tab flex flex-col items-center gap-1 py-1">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-          <span class="text-[10px] font-medium">Insights</span>
+        <button data-nav="analytics" class="mobile-tab flex-1" aria-label="Insights">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span class="text-xs font-bold">Insights</span>
         </button>
       </div>
     </nav>
@@ -1979,10 +2020,9 @@
             const count = getPluginDayCount(todayKey, p.id);
             const active = Boolean(cfg.handle && cfg.handle.trim());
             return `
-              <button type="button" data-nav-jump="plugins" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] text-[11px] font-mono text-white/75 transition">
-                <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-emerald-400' : 'bg-white/25'}"></span>
+              <button type="button" data-nav-jump="plugins" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1B1B20] hover:bg-[#24242B] border border-white/[0.09] text-[10.5px] font-bold text-[#D4D4DC] transition">
                 <span>${shortNames[p.id] || p.name}</span>
-                <span class="text-white font-semibold tabular">${count}</span>
+                <span class="${active && count > 0 ? 'text-[#C4B5FD]' : 'text-white'} tabular">${count}</span>
               </button>
             `;
           }).join('');
@@ -2015,37 +2055,43 @@
         // Plugin Cards Grid
         const grid = document.getElementById('pluginsCardsGrid');
         if (!grid) return;
+        const shortCodes = { github: 'GH', leetcode: 'LC', codeforces: 'CF', atcoder: 'AC', codechef: 'CC', gfg: 'GFG' };
         grid.innerHTML = PLUGIN_CATALOG.map((p) => {
           const cfg = state.plugins[p.id] || { enabled: false, handle: '', lastSync: '' };
           const todayVal = getPluginDayCount(todayKey, p.id);
+          const code = shortCodes[p.id] || p.name.slice(0, 2).toUpperCase();
+          const handleDisp = cfg.handle ? `@${cfg.handle.replace(/^@/, '')}` : '';
           return `
-            <div class="panel p-4 sm:p-5 space-y-3.5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <h3 class="text-sm font-semibold text-white">${p.name}</h3>
-                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${cfg.enabled ? 'bg-white/[0.1] border-white/[0.22] text-white' : 'bg-white/[0.04] border-white/[0.08] text-white/45'}">${cfg.enabled ? 'Connected' : 'Not connected'}</span>
+            <div class="panel p-4 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-[#1F1F26] border border-white/[0.09] flex items-center justify-center font-mono text-xs font-extrabold text-[#E4E4E7] shrink-0">${code}</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="text-sm font-bold text-white">${p.name}</h3>
+                      ${handleDisp ? `<span class="text-xs text-[#8E8E98] truncate">${escapeHtml(handleDisp)}</span>` : ''}
+                    </div>
+                    <p class="text-[11px] text-[#71717A] truncate mt-0.5">${p.desc}</p>
                   </div>
-                  <p class="text-xs text-white/50 mt-1">${p.desc}</p>
                 </div>
                 <div class="text-right shrink-0">
-                  <div class="text-xl font-mono font-semibold text-white tabular">${todayVal}</div>
-                  <div class="text-[10px] font-mono text-white/45">${p.unit} today</div>
+                  <div class="text-sm font-bold text-[#C4B5FD] tabular">${todayVal} ${p.unit}</div>
+                  <div class="text-[10.5px] text-[#71717A] mt-0.5">Today</div>
                 </div>
               </div>
 
               <div class="flex items-center gap-2">
-                <input type="text" data-plugin-handle="${p.id}" value="${escapeHtml(cfg.handle || '')}" placeholder="${p.placeholder}" class="flex-1 bg-[#121215] border border-white/[0.1] rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-[#5F5C78] focus:outline-none focus:border-white/35" />
-                <button type="button" data-plugin-sync="${p.id}" class="px-3 py-2 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-semibold transition shrink-0">
+                <input type="text" data-plugin-handle="${p.id}" value="${escapeHtml(cfg.handle || '')}" placeholder="${p.placeholder}" class="flex-1 min-w-0 bg-[#1A1A1F] border border-white/[0.08] rounded-full px-3.5 py-2 text-xs font-mono text-white placeholder-[#71717A] focus:outline-none focus:border-[#8B5CF6]/60" />
+                <button type="button" data-plugin-sync="${p.id}" class="px-3.5 py-2 rounded-full bg-white hover:bg-[#F4F4F6] text-[#09090B] text-xs font-bold transition shrink-0">
                   ${p.liveApi ? 'Sync' : 'Connect'}
                 </button>
               </div>
 
-              <div class="flex items-center justify-between pt-1 border-t border-white/[0.06]">
-                <span class="text-[11px] font-mono text-white/40">Quick record today</span>
+              <div class="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                <span class="text-[11px] text-[#71717A]">Quick record today</span>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" data-plugin-dec="${p.id}" class="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-mono text-white/80 transition">-1</button>
-                  <button type="button" data-plugin-inc="${p.id}" class="px-3 py-1 rounded-full bg-white/[0.1] hover:bg-white/[0.18] border border-white/[0.16] text-xs font-mono text-white transition">+1 ${p.unitSingular}</button>
+                  <button type="button" data-plugin-dec="${p.id}" class="px-2.5 py-1 rounded-full bg-[#1A1A1F] hover:bg-[#24242B] border border-white/[0.08] text-xs font-mono text-white/80 transition">-1</button>
+                  <button type="button" data-plugin-inc="${p.id}" class="px-3 py-1 rounded-full bg-[#1F1F26] hover:bg-[#2A2A33] border border-white/[0.12] text-xs font-mono font-semibold text-white transition">+1 ${p.unitSingular}</button>
                 </div>
               </div>
             </div>
@@ -2341,25 +2387,28 @@
         const todayKey = getTodayKey();
         const doneMap = state.routineCompletions[todayKey] || {};
 
+        const doneCount = state.routines.filter((r) => Boolean(doneMap[r.id])).length;
+        const cntEl = document.getElementById('overviewRoutinesCount');
+        if (cntEl) cntEl.textContent = `${doneCount} / ${state.routines.length} done`;
+
         if (state.routines.length === 0) {
-          el.innerHTML = '<div class="text-xs text-white/45 py-6 text-center">No study routines yet. Tap Edit Routines to build your daily schedule.</div>';
+          el.innerHTML = '<div class="text-xs text-[#71717A] py-5 text-center">No routines yet. Tap Edit to add your daily study schedule.</div>';
           return;
         }
 
         el.innerHTML = state.routines.map((r) => {
           const done = Boolean(doneMap[r.id]);
           return `
-            <button type="button" data-toggle-routine="${r.id}" class="w-full text-left flex items-center justify-between gap-3 p-2.5 rounded-xl border transition ${done ? 'bg-white/[0.12] border-white/[0.2]' : 'bg-white/[0.025] hover:bg-white/[0.05] border-white/[0.05]'}">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-5 h-5 rounded-md flex items-center justify-center border shrink-0 transition ${done ? 'bg-white border-white text-[#09090B]' : 'border-white/[0.18] bg-transparent'}">
-                  ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+            <button type="button" data-toggle-routine="${r.id}" class="w-full text-left flex items-center justify-between gap-3 px-3 py-2.5 rounded-2xl bg-[#1A1A1F] hover:bg-[#212127] transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-[18px] h-[18px] rounded-[5px] flex items-center justify-center border shrink-0 transition ${done ? 'bg-[#8B5CF6] border-[#8B5CF6] text-white' : 'border-white/[0.22] bg-transparent'}">
+                  ${done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
                 </span>
                 <div class="min-w-0">
-                  <div class="text-xs font-medium truncate ${done ? 'text-white/90 line-through' : 'text-white'}">${escapeHtml(r.title)}</div>
-                  <div class="text-[11px] font-mono text-white/45 mt-0.5">${escapeHtml(r.time || 'Anytime')}</div>
+                  <div class="text-[13px] font-semibold truncate ${done ? 'text-white/85' : 'text-white'}">${escapeHtml(r.title)}</div>
                 </div>
               </div>
-              <span class="text-xs font-mono tabular shrink-0 ${done ? 'text-white/75' : 'text-white/60'}">${Number(r.hours).toFixed(r.hours % 1 === 0 ? 1 : 2)}h</span>
+              <span class="text-xs font-mono tabular shrink-0 text-[#A1A1AA]">${Number(r.hours).toFixed(r.hours % 1 === 0 ? 1 : 2)}h</span>
             </button>
           `;
         }).join('');
@@ -2415,9 +2464,9 @@
         if (stripEl) {
           stripEl.innerHTML = days.map((d) => `
             <button type="button" data-open-log-date="${d.key}" class="day-pill ${d.isToday ? 'is-today' : ''} py-2 px-1 flex flex-col items-center gap-1">
-              <span class="text-[10px] ${d.isToday ? 'text-white/85 font-medium' : 'text-white/40'}">${d.label}</span>
-              <span class="text-xs font-semibold tabular ${d.isToday ? 'text-white' : 'text-white/75'}">${d.num}</span>
-              <span class="w-1.5 h-1.5 rounded-full ${d.hours > 0 ? 'bg-[#8B5CF6]' : 'bg-transparent'}"></span>
+              <span class="text-[10px] font-semibold ${d.isToday ? 'text-[#C4B5FD]' : 'text-[#7E7E8A]'}">${d.label}</span>
+              <span class="text-[13px] font-bold tabular ${d.isToday ? 'text-white' : 'text-[#D4D4DC]'}">${d.num}</span>
+              <span class="w-1 h-1 rounded-full ${d.hours > 0 ? 'bg-[#8B5CF6]' : 'bg-transparent'}"></span>
             </button>
           `).join('');
         }
@@ -2425,14 +2474,14 @@
         if (barsEl) {
           const maxH = Math.max(state.user.dailyGoal || 4, ...days.map((d) => d.hours), 1);
           barsEl.innerHTML = days.map((d) => {
-            const pct = d.hours > 0 ? Math.max(16, Math.min(100, Math.round((d.hours / maxH) * 100))) : 12;
+            const pct = d.hours > 0 ? Math.max(22, Math.min(100, Math.round((d.hours / maxH) * 100))) : 14;
             const barBg = d.isToday && d.hours > 0
-              ? 'bg-gradient-to-t from-[#6D28D9] to-[#C4B5FD]'
-              : (d.hours > 0 ? 'bg-[#8B5CF6]/75' : 'bg-white/[0.08]');
+              ? 'bg-gradient-to-t from-[#8B5CF6] to-[#C4B5FD]'
+              : (d.hours > 0 ? 'bg-[#3B1E6D]' : 'bg-white/[0.07]');
             return `
               <div class="flex flex-col items-center gap-1 h-full justify-end" title="${d.label}: ${d.hours.toFixed(1)}h">
-                <div class="w-full rounded-full ${barBg} transition-all duration-300" style="height:${pct}%"></div>
-                <span class="text-[9px] font-mono ${d.isToday ? 'text-white/85' : 'text-white/35'}">${d.label[0]}</span>
+                <div class="w-2.5 rounded-full ${barBg} transition-all duration-300" style="height:${pct}%"></div>
+                <span class="text-[9.5px] font-semibold ${d.isToday ? 'text-white' : 'text-[#71717A]'}">${d.label[0]}</span>
               </div>
             `;
           }).join('');
@@ -2452,22 +2501,41 @@
           weekday: 'long', month: 'long', day: 'numeric'
         });
 
-        const firstName = (state.user.name || '').trim().split(/\s+/)[0];
-        document.getElementById('overviewGreeting').textContent =
-          firstName && firstName !== 'Guest' ? `${firstName}'s Study Graph` : 'Study';
-
+        document.getElementById('overviewGreeting').textContent = "Today's Focus";
         document.getElementById('sidebarFriendsCount').textContent = String(state.friends.length);
 
-        const goalPct = Math.min(100, Math.round((myStats.todayHours / Math.max(0.5, state.user.dailyGoal)) * 100));
+        const dailyGoal = Math.max(0.5, Number(state.user.dailyGoal) || 4);
+        const goalPct = Math.min(100, Math.round((myStats.todayHours / dailyGoal) * 100));
         document.getElementById('statTodayHours').textContent = `${myStats.todayHours.toFixed(1)}h`;
+        const goalTargetEl = document.getElementById('statTodayGoalTarget');
+        if (goalTargetEl) goalTargetEl.textContent = `/ ${dailyGoal.toFixed(1)}h`;
         document.getElementById('statTodayGoalPct').textContent = `${goalPct}%`;
-        document.getElementById('statTodayBar').style.width = `${goalPct}%`;
+
+        const bestS = Math.max(myStats.bestStreak || 0, myStats.currentStreak || 0);
+        const streakPct = bestS > 0 ? Math.min(100, Math.round((myStats.currentStreak / bestS) * 100)) : goalPct;
+        document.getElementById('statTodayBar').style.width = `${bestS > 0 ? streakPct : goalPct}%`;
 
         document.getElementById('statStreak').textContent = String(myStats.currentStreak);
+        const bestEl = document.getElementById('statBestStreakInline');
+        if (bestEl) bestEl.textContent = `Best: ${bestS}d`;
+        const sPctEl = document.getElementById('statStreakPctInline');
+        if (sPctEl) sPctEl.textContent = `${bestS > 0 ? streakPct : goalPct}%`;
+        const sSubEl = document.getElementById('statStreakSubLabel');
+        if (sSubEl) sSubEl.textContent = myStats.todayHours > 0 ? 'Active today · Synced' : 'Start focus to keep streak';
+
         document.getElementById('statWeekHours').textContent = `${myStats.weekHours.toFixed(1)}h`;
+        const wkDeltaEl = document.getElementById('statWeekDelta');
+        if (wkDeltaEl) {
+          if (myStats.prevWeekHours > 0) {
+            const pctDiff = Math.round(((myStats.weekHours - myStats.prevWeekHours) / myStats.prevWeekHours) * 100);
+            wkDeltaEl.textContent = `${pctDiff >= 0 ? '+' : ''}${pctDiff}%`;
+          } else {
+            wkDeltaEl.textContent = myStats.weekHours > 0 ? 'Active' : '7d';
+          }
+        }
 
         const formattedYear = Number.isInteger(myStats.yearHours) ? String(myStats.yearHours) : myStats.yearHours.toFixed(1).replace(/\.0$/, '');
-        document.getElementById('graphYearTotalPill').textContent = `${formattedYear}h in 52 weeks`;
+        document.getElementById('graphYearTotalPill').textContent = `${formattedYear}h logged this year`;
         document.getElementById('primaryGraphOwnerLabel').textContent = state.user.name;
         document.getElementById('primaryGraphActiveDays').textContent = `${myStats.activeYear} active days`;
         renderPurpleGraph(document.getElementById('primaryGraphContainer'), state.logs, {
@@ -3041,8 +3109,8 @@
         timerState.mode = 'pomodoro';
         timerState.elapsedSeconds = 0;
         timerState.secondsRemaining = timerState.presetMinutes * 60;
-        document.getElementById('modePomodoroBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#09090B] transition';
-        document.getElementById('modeStopwatchBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-white/60 hover:text-white transition';
+        document.getElementById('modePomodoroBtn').className = 'py-2.5 rounded-full text-xs font-bold bg-white text-[#09090B] transition';
+        document.getElementById('modeStopwatchBtn').className = 'py-2.5 rounded-full text-xs font-semibold text-[#8E8E98] hover:text-white transition';
         document.getElementById('pomodoroPresets').classList.remove('hidden');
         updateTimerUI();
       });
@@ -3051,8 +3119,8 @@
         stopTimerInterval();
         timerState.mode = 'stopwatch';
         timerState.elapsedSeconds = 0;
-        document.getElementById('modeStopwatchBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#09090B] transition';
-        document.getElementById('modePomodoroBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-white/60 hover:text-white transition';
+        document.getElementById('modeStopwatchBtn').className = 'py-2.5 rounded-full text-xs font-bold bg-white text-[#09090B] transition';
+        document.getElementById('modePomodoroBtn').className = 'py-2.5 rounded-full text-xs font-semibold text-[#8E8E98] hover:text-white transition';
         document.getElementById('pomodoroPresets').classList.add('hidden');
         updateTimerUI();
       });
@@ -3065,8 +3133,8 @@
           timerState.secondsRemaining = timerState.presetMinutes * 60;
           document.querySelectorAll('.preset-btn').forEach((b) => {
             b.className = b === btn
-              ? 'preset-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.12] border border-white/[0.24] text-white/90'
-              : 'preset-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.04] border border-white/[0.07] text-white/60 hover:text-white';
+              ? 'preset-btn py-2.5 rounded-2xl text-xs font-bold bg-[#1D1D24] border border-[#C4B5FD]/45 text-white transition'
+              : 'preset-btn py-2.5 rounded-2xl text-xs font-semibold bg-[#131316] border border-white/[0.07] text-[#8E8E98] hover:text-white transition';
           });
           updateTimerUI();
         });
