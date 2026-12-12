@@ -1,7 +1,7 @@
 {
-  "name": "Kairo \u2014 Study Hours & Purple Graph Tracker",
+  "name": "Kairo \u2014 Study Tracker & Coding Sync",
   "short_name": "Kairo",
-  "description": "Track study hours, run focus timers, and compare purple GitHub-style study graphs with friends.",
+  "description": "Auto-recording focus timer, coding platform sync (GitHub, LeetCode, Codeforces, AtCoder), daily routines, cloud sync, and friend comparisons.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

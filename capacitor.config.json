@@ -7,6 +7,12 @@
     "androidScheme": "https"
   },
   "android": {
-    "backgroundColor": "#08080A"
+    "backgroundColor": "#08080A",
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
   }
 }

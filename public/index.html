@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kairo" />
-  <title>Kairo — Study Hours &amp; Purple Contribution Graph</title>
+  <title>Kairo — Study Tracker, Focus Timer &amp; Coding Sync</title>
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -19,8 +19,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'system-ui', 'sans-serif'],
-            mono: ['"SF Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'monospace'],
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', '"Roboto Mono"', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
           }
         }
       }
@@ -51,15 +51,23 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      height: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body {
       margin: 0;
       padding: 0;
       background-color: var(--bg);
       color: var(--text-1);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       letter-spacing: -0.011em;
       min-height: 100dvh;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -267,7 +275,7 @@
     }
 
     @media (max-width: 1023px) {
-      .main-content-pad { padding-bottom: calc(104px + var(--safe-bottom)); }
+      .main-content-pad { padding-bottom: calc(152px + var(--safe-bottom)); }
     }
   </style>
   <link rel="manifest" href="./manifest.json" />
@@ -375,6 +383,10 @@
         <span id="mobileMiniTimerPill" class="hidden ml-1 px-2 py-0.5 rounded-full bg-white/[0.08] border border-white/[0.18] text-[11px] font-mono text-white/90 tabular">00:00</span>
       </div>
       <div class="flex items-center gap-2">
+        <button id="mobileSignInBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-xs font-medium text-white transition">
+          <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+          <span>Sign in</span>
+        </button>
         <button id="mobileQuickLogBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-medium transition">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span>Log</span>
@@ -389,193 +401,117 @@
     <main class="flex-1 lg:pl-60 w-full min-w-0">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-7 main-content-pad space-y-5">
 
-        <!-- VIEW 1: OVERVIEW -->
-        <section id="view-overview" class="view-section space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <!-- VIEW 1: OVERVIEW (ULTRA-MINIMAL) -->
+        <section id="view-overview" class="view-section space-y-4">
+          <div class="flex items-center justify-between gap-3">
             <div>
-              <p id="todayDateLabel" class="text-xs font-mono uppercase tracking-wider text-white/50"></p>
-              <h1 id="overviewGreeting" class="text-xl sm:text-2xl font-semibold tracking-tight text-white mt-0.5">Study Consistency</h1>
+              <p id="todayDateLabel" class="text-[11px] font-mono uppercase tracking-wider text-white/45"></p>
+              <h1 id="overviewGreeting" class="text-lg sm:text-xl font-semibold tracking-tight text-white">Study</h1>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button data-quick-add="0.5" class="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] text-xs font-mono text-white transition">+30m</button>
-              <button data-quick-add="1" class="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] text-xs font-mono text-white transition">+1h</button>
-              <button data-quick-add="2" class="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] text-xs font-mono text-white transition">+2h</button>
-            </div>
+            <button id="overviewStartFocusBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-medium shadow-sm transition shrink-0">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span>Start Focus</span>
+            </button>
           </div>
 
-          <!-- 4 Compact Stat Cards -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="panel p-4">
-              <div class="flex items-center justify-between text-white/50 text-xs">
-                <span>Today</span>
-                <i data-lucide="clock" class="w-3.5 h-3.5 text-white/55"></i>
-              </div>
-              <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="statTodayHours" class="text-2xl font-semibold font-mono tabular text-white">0.0h</span>
-                <span id="statTodayGoalPct" class="text-xs font-mono text-white/75">0%</span>
-              </div>
-              <div class="mt-2.5 h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
-                <div id="statTodayBar" class="h-full rounded-full bg-white/90 transition-all duration-300" style="width: 0%"></div>
-              </div>
+          <!-- UNIFIED HERO: INTEGRATED METRICS + 52-WEEK CONTRIBUTION GRAPH + INLINE CODING STRIP -->
+          <div class="panel overflow-hidden">
+            <!-- Hairline daily goal progress bar -->
+            <div class="h-[2px] w-full bg-white/[0.06]">
+              <div id="statTodayBar" class="h-full bg-white/85 transition-all duration-300" style="width: 0%"></div>
             </div>
 
-            <div class="panel p-4">
-              <div class="flex items-center justify-between text-white/50 text-xs">
-                <span>Current Streak</span>
-                <i data-lucide="flame" class="w-3.5 h-3.5 text-white/55"></i>
-              </div>
-              <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="statStreak" class="text-2xl font-semibold font-mono tabular text-white">0</span>
-                <span class="text-xs text-white/50">days</span>
-              </div>
-              <div id="statLongestStreak" class="mt-2 text-[11px] font-mono text-white/45">Best: 0 days</div>
-            </div>
-
-            <div class="panel p-4">
-              <div class="flex items-center justify-between text-white/50 text-xs">
-                <span>This Week</span>
-                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-white/55"></i>
-              </div>
-              <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="statWeekHours" class="text-2xl font-semibold font-mono tabular text-white">0.0h</span>
-                <span id="statWeekDelta" class="text-xs font-mono text-white/75"></span>
-              </div>
-              <div id="statWeekAvg" class="mt-2 text-[11px] font-mono text-white/45">Avg: 0.0h/day</div>
-            </div>
-
-            <div class="panel p-4">
-              <div class="flex items-center justify-between text-white/50 text-xs">
-                <span>Squad Rank</span>
-                <i data-lucide="trophy" class="w-3.5 h-3.5 text-white/55"></i>
-              </div>
-              <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="statRank" class="text-2xl font-semibold font-mono tabular text-white">#1</span>
-                <span id="statRankTotal" class="text-xs text-white/50">of 1</span>
-              </div>
-              <div id="statRankHint" class="mt-2 text-[11px] font-mono text-white/45 truncate">Add friends to compare</div>
-            </div>
-          </div>
-
-          <!-- PURPLE GITHUB STUDY GRAPH PANEL -->
-          <div class="panel p-4 sm:p-5 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <h2 class="text-sm sm:text-base font-semibold text-white">Purple Contribution Graph</h2>
-                  <span id="graphYearTotalPill" class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-[11px] font-mono text-white/75 tabular">0h in 52 weeks</span>
+            <div class="p-4 sm:p-5 space-y-4">
+              <!-- Compact integrated stats + compare selector -->
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-[11px] text-white/45">Today</span>
+                    <span id="statTodayHours" class="text-base sm:text-lg font-semibold font-mono tabular text-white">0.0h</span>
+                    <span id="statTodayGoalPct" class="text-[11px] font-mono text-white/45">0%</span>
+                  </div>
+                  <span class="text-white/15">·</span>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-[11px] text-white/45">Week</span>
+                    <span id="statWeekHours" class="text-sm font-medium font-mono tabular text-white/90">0.0h</span>
+                  </div>
+                  <span class="text-white/15">·</span>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-[11px] text-white/45">Streak</span>
+                    <span class="text-sm font-medium font-mono tabular text-white/90"><span id="statStreak">0</span>d</span>
+                  </div>
+                  <span class="hidden sm:inline text-white/15">·</span>
+                  <span id="graphYearTotalPill" class="hidden sm:inline text-[11px] font-mono text-white/45 tabular">0h in 52 weeks</span>
                 </div>
-                <p class="text-xs text-white/50 mt-0.5">Tap or click any square to log or edit hours for that day.</p>
-              </div>
 
-              <div class="flex items-center gap-2">
-                <label for="overviewCompareSelect" class="text-xs text-white/50 whitespace-nowrap">Compare:</label>
-                <select id="overviewCompareSelect" class="bg-[#121215] border border-white/[0.09] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-white/35">
-                  <option value="">Solo View</option>
+                <select id="overviewCompareSelect" aria-label="Compare with friend" class="bg-white/[0.04] border border-white/[0.09] rounded-lg px-2.5 py-1 text-xs text-white/85 focus:outline-none focus:border-white/30">
+                  <option value="">Solo</option>
                 </select>
               </div>
-            </div>
 
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <span id="primaryGraphOwnerLabel" class="font-medium text-white/90">You</span>
-                <span id="primaryGraphActiveDays" class="font-mono text-white/45">0 active days</span>
-              </div>
-              <div id="primaryGraphScroll" class="graph-scroll pb-1">
-                <div id="primaryGraphContainer" class="inline-block min-w-max"></div>
-              </div>
-            </div>
-
-            <div id="overviewFriendGraphWrap" class="hidden pt-3 border-t border-white/[0.06] space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-2">
-                  <span id="compareGraphOwnerLabel" class="font-medium text-white/75">Friend</span>
-                  <span id="compareDeltaBadge" class="px-2 py-0.5 rounded-full text-[11px] font-mono"></span>
+              <!-- 52-Week Contribution Graph -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span id="primaryGraphOwnerLabel" class="font-medium text-white/75">You</span>
+                  <span id="primaryGraphActiveDays" class="font-mono text-white/40">0 active days</span>
                 </div>
-                <span id="compareGraphActiveDays" class="font-mono text-white/45">0 active days</span>
+                <div id="primaryGraphScroll" class="graph-scroll pb-1">
+                  <div id="primaryGraphContainer" class="inline-block min-w-max"></div>
+                </div>
               </div>
-              <div id="compareGraphScroll" class="graph-scroll pb-1">
-                <div id="compareGraphContainer" class="inline-block min-w-max"></div>
-              </div>
-            </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-white/45">
-              <span>Intensity scales to your daily goal</span>
-              <div class="flex items-center gap-1.5">
-                <span>Less</span>
-                <span class="gh-cell-mini lvl-0"></span>
-                <span class="gh-cell-mini lvl-1"></span>
-                <span class="gh-cell-mini lvl-2"></span>
-                <span class="gh-cell-mini lvl-3"></span>
-                <span class="gh-cell-mini lvl-4"></span>
-                <span>More</span>
+              <!-- Optional inline friend comparison graph -->
+              <div id="overviewFriendGraphWrap" class="hidden pt-3 border-t border-white/[0.06] space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <div class="flex items-center gap-2">
+                    <span id="compareGraphOwnerLabel" class="font-medium text-white/75">Friend</span>
+                    <span id="compareDeltaBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono"></span>
+                  </div>
+                  <span id="compareGraphActiveDays" class="font-mono text-white/40">0 active days</span>
+                </div>
+                <div id="compareGraphScroll" class="graph-scroll pb-1">
+                  <div id="compareGraphContainer" class="inline-block min-w-max"></div>
+                </div>
+              </div>
+
+              <!-- Compact footer: inline coding pills + legend -->
+              <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-white/[0.06]">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <div id="overviewPluginsGrid" class="flex items-center gap-1.5 flex-wrap"></div>
+                  <button id="overviewSyncPluginsBtn" type="button" title="Sync coding platforms" class="p-1 rounded-md text-white/45 hover:text-white hover:bg-white/[0.08] transition">
+                    <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5 text-[10px] text-white/40">
+                  <span>Less</span>
+                  <span class="gh-cell-mini lvl-0"></span>
+                  <span class="gh-cell-mini lvl-1"></span>
+                  <span class="gh-cell-mini lvl-2"></span>
+                  <span class="gh-cell-mini lvl-3"></span>
+                  <span class="gh-cell-mini lvl-4"></span>
+                  <span>More</span>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Connected Coding Plugins Strip (Today's Commits & Problems) -->
-          <div id="overviewPluginsStrip" class="panel p-4 sm:p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-semibold text-white">Coding Activity · Today</h3>
-                <p class="text-xs text-white/50">GitHub commits &amp; solved problems from connected plugins</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="overviewSyncPluginsBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-xs font-medium text-white/85 flex items-center gap-1.5 transition">
-                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                  <span>Sync All</span>
-                </button>
-                <button data-nav-jump="plugins" class="text-xs font-medium text-white/70 hover:text-white transition">Manage</button>
-              </div>
-            </div>
-            <div id="overviewPluginsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
-          </div>
-
-          <!-- Daily Study Routines + Recent Sessions -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <!-- Daily Routines Checklist & Editor Trigger -->
-            <div class="panel p-4 sm:p-5 lg:col-span-6 space-y-3.5">
+          <!-- Compact 2-Column Row: Routines + Recent Sessions -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+            <div class="panel p-4 lg:col-span-6 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-sm font-semibold text-white">Daily Study Routines</h3>
-                  <p class="text-xs text-white/50">Check off routines to auto-log hours today</p>
-                </div>
-                <button id="openRoutineEditorBtn" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-medium text-white/90 flex items-center gap-1.5 transition shrink-0">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  <span>Edit Routines</span>
-                </button>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-white/60">Routines</h2>
+                <button id="openRoutineEditorBtn" class="text-[11px] font-medium text-white/55 hover:text-white transition">Edit</button>
               </div>
-              <div id="overviewRoutinesList" class="space-y-2"></div>
+              <div id="overviewRoutinesList" class="space-y-1.5"></div>
             </div>
 
-            <!-- Recent Sessions (Editable / Deletable) -->
-            <div class="panel p-4 sm:p-5 lg:col-span-6 space-y-3.5">
+            <div class="panel p-4 lg:col-span-6 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-sm font-semibold text-white">Recent Sessions</h3>
-                  <p class="text-xs text-white/50">Your latest logged study blocks</p>
-                </div>
-                <button id="overviewAddSessionBtn" class="text-xs font-medium text-white/75 hover:text-white/90 transition">+ Add</button>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-white/60">Recent</h2>
+                <button id="overviewAddSessionBtn" class="text-[11px] font-medium text-white/55 hover:text-white transition">+ Log</button>
               </div>
-              <div id="recentSessionsList" class="space-y-2"></div>
+              <div id="recentSessionsList" class="space-y-1.5"></div>
             </div>
-          </div>
-
-          <!-- Study Circle Leaderboard with Quick Copy Invite Link -->
-          <div class="panel p-4 sm:p-5 space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-semibold text-white">Study Circle · This Week</h3>
-                <p class="text-xs text-white/50">Invite friends via link to compare purple graphs</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="overviewCopyInviteBtn" class="px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-medium text-white/90 flex items-center gap-1.5 transition">
-                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                  <span>Copy Invite Link</span>
-                </button>
-                <button data-nav-jump="friends" class="text-xs font-medium text-white/75 hover:text-white/90 transition">View all</button>
-              </div>
-            </div>
-            <div id="overviewLeaderboardList" class="space-y-2"></div>
           </div>
         </section>
 
@@ -663,7 +599,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-xs text-white/80 cursor-pointer select-none">
                 <input id="pluginAutoGraphToggle" type="checkbox" class="accent-white rounded" />
-                <span>Log activity to Purple Graph</span>
+                <span>Log activity to Contribution Graph</span>
               </label>
               <button id="pluginsSyncAllBtn" type="button" class="px-3.5 py-2 rounded-full bg-white hover:bg-zinc-200 text-[#09090B] text-xs font-semibold flex items-center gap-1.5 transition">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -728,7 +664,7 @@
                 </div>
                 <div>
                   <h2 id="h2hTitle" class="text-sm sm:text-base font-semibold text-white">Head-to-Head</h2>
-                  <p class="text-xs text-white/50">Aligned 52-week purple heatmaps</p>
+                  <p class="text-xs text-white/50">Aligned 52-week study heatmaps</p>
                 </div>
               </div>
 
@@ -1282,6 +1218,8 @@
         presetMinutes: 25,
         secondsRemaining: 25 * 60,
         elapsedSeconds: 0,
+        autoLoggedMinutes: 0,
+        lastTickMs: 0,
         running: false,
         intervalId: null
       };
@@ -1600,7 +1538,7 @@
           existing.name = parsed.name || existing.name;
           existing.logs = parsed.logs || existing.logs;
           state.selectedCompareFriendId = existing.id;
-          showToast(`Updated ${existing.name}'s purple graph from invite link`);
+          showToast(`Updated ${existing.name}'s study graph from invite link`);
         } else {
           const newFriend = {
             id: `f_${Date.now()}`,
@@ -1702,54 +1640,177 @@
         }
       }
 
+      function normalizePluginHandle(raw) {
+        let s = String(raw || '').trim();
+        if (!s) return '';
+        // Strip full profile URLs like https://github.com/user or https://leetcode.com/u/user/
+        s = s.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+        if (s.includes('/')) {
+          const parts = s.split('/').filter(Boolean);
+          s = parts[parts.length - 1] || '';
+        }
+        return s.replace(/^@+/, '').split(/[?#]/)[0].trim();
+      }
+
+      async function fetchJsonWithTimeout(url, timeoutMs = 12000) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        try {
+          const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } finally {
+          if (tid) clearTimeout(tid);
+        }
+      }
+
       async function syncSinglePlugin(pluginId, silent = false) {
         const meta = PLUGIN_CATALOG.find((p) => p.id === pluginId);
         const cfg = state.plugins[pluginId];
-        if (!meta || !cfg || !cfg.handle.trim()) {
-          if (!silent) showToast(`Enter a ${meta ? meta.name : 'platform'} username first`, 'red');
+        if (!meta || !cfg) return;
+
+        // Read directly from live DOM input first so mobile keyboards never drop unsaved text
+        const inputEl = document.querySelector(`[data-plugin-handle="${pluginId}"]`);
+        if (inputEl && inputEl.value.trim()) {
+          cfg.handle = inputEl.value.trim();
+        }
+        const handle = normalizePluginHandle(cfg.handle);
+        if (!handle) {
+          if (!silent) showToast(`Enter a ${meta.name} username first`, 'red');
           return;
         }
-        const handle = cfg.handle.trim();
+        cfg.handle = handle;
+        if (inputEl) inputEl.value = handle;
 
-        if (pluginId === 'github') {
-          try {
-            const res = await fetch(`https://api.github.com/users/${encodeURIComponent(handle)}/events/public?per_page=100`);
-            if (!res.ok) throw new Error('GitHub user not found or rate-limited');
-            const events = await res.json();
+        const syncBtn = document.querySelector(`[data-plugin-sync="${pluginId}"]`);
+        const prevBtnText = syncBtn ? syncBtn.textContent : '';
+        if (syncBtn) {
+          syncBtn.disabled = true;
+          syncBtn.textContent = 'Syncing...';
+        }
+
+        const finishSync = (syncedDaysCount, recentTotal) => {
+          cfg.enabled = true;
+          cfg.lastSync = new Date().toISOString();
+          saveState();
+          renderAll();
+          if (!silent) {
+            const todayCnt = getPluginDayCount(getTodayKey(), pluginId);
+            const suffix = recentTotal > todayCnt ? ` · ${recentTotal} in last 30d` : '';
+            showToast(`Synced ${meta.name} (@${handle}): ${todayCnt} ${meta.unit} today${suffix}`);
+          }
+        };
+
+        try {
+          if (pluginId === 'github') {
             const countsByDay = {};
-            if (Array.isArray(events)) {
-              events.forEach((ev) => {
-                if (ev && ev.type === 'PushEvent' && ev.created_at) {
-                  const key = toDateKey(new Date(ev.created_at));
-                  const commitNum = (ev.payload && Array.isArray(ev.payload.commits) && ev.payload.commits.length)
-                    ? ev.payload.commits.length
-                    : ((ev.payload && Number(ev.payload.size)) || 1);
-                  countsByDay[key] = (countsByDay[key] || 0) + commitNum;
-                }
-              });
-            }
+            let fetchedOk = false;
+            // Primary: full 365-day real GitHub contribution calendar
+            try {
+              const cal = await fetchJsonWithTimeout(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(handle)}?y=last`, 12000);
+              if (cal && Array.isArray(cal.contributions)) {
+                fetchedOk = true;
+                cal.contributions.forEach((d) => {
+                  if (d && d.date && Number(d.count) > 0) {
+                    countsByDay[d.date] = Number(d.count);
+                  }
+                });
+              }
+            } catch (_) {}
+
+            // Fallback / top-up: GitHub public push events for instant today commits
+            try {
+              const events = await fetchJsonWithTimeout(`https://api.github.com/users/${encodeURIComponent(handle)}/events/public?per_page=100`, 10000);
+              if (Array.isArray(events)) {
+                fetchedOk = true;
+                const evByDay = {};
+                events.forEach((ev) => {
+                  if (ev && ev.type === 'PushEvent' && ev.created_at) {
+                    const key = toDateKey(new Date(ev.created_at));
+                    const n = (ev.payload && Array.isArray(ev.payload.commits) && ev.payload.commits.length)
+                      ? ev.payload.commits.length
+                      : ((ev.payload && Number(ev.payload.size)) || 1);
+                    evByDay[key] = (evByDay[key] || 0) + n;
+                  }
+                });
+                Object.entries(evByDay).forEach(([k, cnt]) => {
+                  countsByDay[k] = Math.max(countsByDay[k] || 0, cnt);
+                });
+              }
+            } catch (_) {}
+
+            if (!fetchedOk) throw new Error('Could not reach GitHub API or username not found');
+
+            const cutoff30 = new Date();
+            cutoff30.setDate(cutoff30.getDate() - 30);
+            const cutoffKey = toDateKey(cutoff30);
+            let recentTotal = 0;
             Object.entries(countsByDay).forEach(([k, cnt]) => {
+              if (k >= cutoffKey) recentTotal += cnt;
               if (cnt > getPluginDayCount(k, 'github')) {
                 setPluginDayCount(k, 'github', cnt, true);
               }
             });
-            cfg.enabled = true;
-            cfg.lastSync = new Date().toISOString();
-            saveState();
-            renderAll();
-            if (!silent) showToast(`Synced GitHub (${getPluginDayCount(getTodayKey(), 'github')} commits today)`);
-          } catch (_) {
-            if (!silent) showToast('GitHub sync unavailable — you can still log commits with +1', 'red');
+            finishSync(Object.keys(countsByDay).length, recentTotal);
+            return;
           }
-          return;
-        }
 
-        if (pluginId === 'codeforces') {
-          try {
-            const res = await fetch(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(handle)}&from=1&count=100`);
-            if (!res.ok) throw new Error('Codeforces API error');
-            const data = await res.json();
-            if (data.status !== 'OK' || !Array.isArray(data.result)) throw new Error('Handle not found');
+          if (pluginId === 'leetcode') {
+            const countsByDay = {};
+            let fetchedOk = false;
+
+            // Primary: fast LeetCode stats API with full submissionCalendar
+            try {
+              const stats = await fetchJsonWithTimeout(`https://leetcode-stats-api.herokuapp.com/${encodeURIComponent(handle)}`, 12000);
+              if (stats && stats.status === 'success' && stats.submissionCalendar && typeof stats.submissionCalendar === 'object') {
+                fetchedOk = true;
+                Object.entries(stats.submissionCalendar).forEach(([ts, cnt]) => {
+                  const key = toDateKey(new Date(Number(ts) * 1000));
+                  countsByDay[key] = (countsByDay[key] || 0) + (Number(cnt) || 0);
+                });
+              }
+            } catch (_) {}
+
+            // Fallback: alfa-leetcode-api calendar or acSubmission
+            if (!fetchedOk) {
+              try {
+                const alt = await fetchJsonWithTimeout(`https://alfa-leetcode-api.onrender.com/${encodeURIComponent(handle)}/acSubmission?limit=20`, 12000);
+                if (alt && Array.isArray(alt.submission)) {
+                  fetchedOk = true;
+                  const byDaySet = {};
+                  alt.submission.forEach((sub) => {
+                    if (sub && sub.timestamp && sub.titleSlug) {
+                      const key = toDateKey(new Date(Number(sub.timestamp) * 1000));
+                      if (!byDaySet[key]) byDaySet[key] = new Set();
+                      byDaySet[key].add(sub.titleSlug);
+                    }
+                  });
+                  Object.entries(byDaySet).forEach(([k, s]) => { countsByDay[k] = s.size; });
+                }
+              } catch (_) {}
+            }
+
+            if (!fetchedOk) throw new Error('LeetCode username not found or API busy');
+
+            const cutoff30 = new Date();
+            cutoff30.setDate(cutoff30.getDate() - 30);
+            const cutoffKey = toDateKey(cutoff30);
+            let recentTotal = 0;
+            Object.entries(countsByDay).forEach(([k, cnt]) => {
+              if (k >= cutoffKey) recentTotal += cnt;
+              if (cnt > getPluginDayCount(k, 'leetcode')) {
+                setPluginDayCount(k, 'leetcode', cnt, true);
+              }
+            });
+            finishSync(Object.keys(countsByDay).length, recentTotal);
+            return;
+          }
+
+          if (pluginId === 'codeforces') {
+            const data = await fetchJsonWithTimeout(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(handle)}&from=1&count=200`, 12000);
+            if (!data || data.status !== 'OK' || !Array.isArray(data.result)) {
+              throw new Error('Codeforces handle not found');
+            }
             const solvedByDay = {};
             data.result.forEach((sub) => {
               if (sub && sub.verdict === 'OK' && sub.creationTimeSeconds && sub.problem) {
@@ -1759,62 +1820,64 @@
                 solvedByDay[key].add(pid);
               }
             });
+            const cutoff30 = new Date();
+            cutoff30.setDate(cutoff30.getDate() - 30);
+            const cutoffKey = toDateKey(cutoff30);
+            let recentTotal = 0;
             Object.entries(solvedByDay).forEach(([k, setObj]) => {
+              if (k >= cutoffKey) recentTotal += setObj.size;
               if (setObj.size > getPluginDayCount(k, 'codeforces')) {
                 setPluginDayCount(k, 'codeforces', setObj.size, true);
               }
             });
-            cfg.enabled = true;
-            cfg.lastSync = new Date().toISOString();
-            saveState();
-            renderAll();
-            if (!silent) showToast(`Synced Codeforces (${getPluginDayCount(getTodayKey(), 'codeforces')} solved today)`);
-          } catch (_) {
-            if (!silent) showToast('Codeforces sync failed — check handle or use +1 to log', 'red');
+            finishSync(Object.keys(solvedByDay).length, recentTotal);
+            return;
           }
-          return;
-        }
 
-        if (pluginId === 'leetcode') {
-          try {
-            const res = await fetch(`https://alfa-leetcode-api.onrender.com/${encodeURIComponent(handle)}/acSubmission?limit=20`);
-            if (!res.ok) throw new Error('LeetCode proxy unavailable');
-            const data = await res.json();
-            const list = Array.isArray(data.submission) ? data.submission : [];
+          if (pluginId === 'atcoder') {
+            const fromSec = Math.floor(Date.now() / 1000) - 90 * 86400;
+            const subs = await fetchJsonWithTimeout(`https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user=${encodeURIComponent(handle)}&from_second=${fromSec}`, 12000);
+            if (!Array.isArray(subs)) throw new Error('AtCoder handle not found');
             const solvedByDay = {};
-            list.forEach((sub) => {
-              if (sub && sub.timestamp && sub.titleSlug) {
-                const key = toDateKey(new Date(Number(sub.timestamp) * 1000));
+            subs.forEach((sub) => {
+              if (sub && sub.result === 'AC' && sub.epoch_second && sub.problem_id) {
+                const key = toDateKey(new Date(sub.epoch_second * 1000));
                 if (!solvedByDay[key]) solvedByDay[key] = new Set();
-                solvedByDay[key].add(sub.titleSlug);
+                solvedByDay[key].add(sub.problem_id);
               }
             });
+            const cutoff30 = new Date();
+            cutoff30.setDate(cutoff30.getDate() - 30);
+            const cutoffKey = toDateKey(cutoff30);
+            let recentTotal = 0;
             Object.entries(solvedByDay).forEach(([k, setObj]) => {
-              if (setObj.size > getPluginDayCount(k, 'leetcode')) {
-                setPluginDayCount(k, 'leetcode', setObj.size, true);
+              if (k >= cutoffKey) recentTotal += setObj.size;
+              if (setObj.size > getPluginDayCount(k, 'atcoder')) {
+                setPluginDayCount(k, 'atcoder', setObj.size, true);
               }
             });
-            cfg.enabled = true;
-            cfg.lastSync = new Date().toISOString();
-            saveState();
-            renderAll();
-            if (!silent) showToast(`Synced LeetCode (${getPluginDayCount(getTodayKey(), 'leetcode')} solved today)`);
-          } catch (_) {
-            cfg.enabled = true;
-            cfg.lastSync = new Date().toISOString();
-            saveState();
-            renderAll();
-            if (!silent) showToast('LeetCode connected — use +1 anytime to record daily solves');
+            finishSync(Object.keys(solvedByDay).length, recentTotal);
+            return;
           }
-          return;
-        }
 
-        // CodeChef, GFG, AtCoder: save connected handle cleanly for instant daily tracking
-        cfg.enabled = true;
-        cfg.lastSync = new Date().toISOString();
-        saveState();
-        renderAll();
-        if (!silent) showToast(`${meta.name} connected as @${handle}`);
+          // CodeChef & GeeksforGeeks (no public open API — connect handle & track cleanly)
+          cfg.enabled = true;
+          cfg.lastSync = new Date().toISOString();
+          saveState();
+          renderAll();
+          if (!silent) showToast(`Connected ${meta.name} (@${handle}) — tap +1 to log solved problems`);
+        } catch (err) {
+          if (!silent) {
+            const msg = err && err.name === 'AbortError' ? 'Request timed out' : (err && err.message ? err.message : 'Check username or internet');
+            showToast(`${meta.name} sync failed: ${msg}`, 'red');
+          }
+        } finally {
+          const btnNow = document.querySelector(`[data-plugin-sync="${pluginId}"]`);
+          if (btnNow) {
+            btnNow.disabled = false;
+            btnNow.textContent = prevBtnText || (meta.liveApi ? 'Sync' : 'Connect');
+          }
+        }
       }
 
       async function syncAllConnectedPlugins() {
@@ -1839,26 +1902,25 @@
         const autoToggle = document.getElementById('pluginAutoGraphToggle');
         if (autoToggle) autoToggle.checked = Boolean(state.pluginAutoLogToGraph);
 
-        // Overview compact grid
+        // Overview ultra-minimal inline coding chips
         const ovGrid = document.getElementById('overviewPluginsGrid');
         if (ovGrid) {
-          ovGrid.innerHTML = PLUGIN_CATALOG.map((p) => {
+          const shortNames = { github: 'GH', leetcode: 'LC', codeforces: 'CF', codechef: 'CC', gfg: 'GFG', atcoder: 'AC' };
+          const connected = PLUGIN_CATALOG.filter((p) => {
+            const cfg = state.plugins[p.id];
+            return (cfg && cfg.handle && cfg.handle.trim()) || getPluginDayCount(todayKey, p.id) > 0;
+          });
+          const listToShow = connected.length > 0 ? connected : PLUGIN_CATALOG.slice(0, 3);
+          ovGrid.innerHTML = listToShow.map((p) => {
             const cfg = state.plugins[p.id] || { enabled: false, handle: '' };
             const count = getPluginDayCount(todayKey, p.id);
+            const active = Boolean(cfg.handle && cfg.handle.trim());
             return `
-              <div class="panel-soft p-3 flex flex-col justify-between gap-2">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-medium text-white truncate">${p.name}</span>
-                  <span class="w-1.5 h-1.5 rounded-full ${cfg.enabled ? 'bg-emerald-400' : 'bg-white/20'} shrink-0"></span>
-                </div>
-                <div class="flex items-end justify-between gap-1">
-                  <div>
-                    <div class="text-lg font-mono font-semibold text-white tabular leading-none">${count}</div>
-                    <div class="text-[10px] font-mono text-white/45 mt-1">${count === 1 ? p.unitSingular : p.unit}</div>
-                  </div>
-                  <button type="button" data-plugin-inc="${p.id}" aria-label="Add 1 ${p.unitSingular} for ${p.name}" class="px-2 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.18] border border-white/[0.12] text-[11px] font-mono text-white transition">+1</button>
-                </div>
-              </div>
+              <button type="button" data-nav-jump="plugins" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] text-[11px] font-mono text-white/75 transition">
+                <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-emerald-400' : 'bg-white/25'}"></span>
+                <span>${shortNames[p.id] || p.name}</span>
+                <span class="text-white font-semibold tabular">${count}</span>
+              </button>
             `;
           }).join('');
         }
@@ -2178,6 +2240,8 @@
 
         const isSignedIn = Boolean(state.user.provider && state.user.email);
         document.getElementById('desktopSignInBanner').classList.toggle('hidden', isSignedIn);
+        const mobSignIn = document.getElementById('mobileSignInBtn');
+        if (mobSignIn) mobSignIn.classList.toggle('hidden', isSignedIn);
 
         document.getElementById('profileHeaderAccount').textContent = isSignedIn
           ? `${state.user.email} (${state.user.provider === 'apple' ? 'Apple ID' : 'Google'})`
@@ -2280,7 +2344,7 @@
 
         const firstName = (state.user.name || '').trim().split(/\s+/)[0];
         document.getElementById('overviewGreeting').textContent =
-          firstName && firstName !== 'Guest' ? `${firstName}'s Study Graph` : 'Study Consistency';
+          firstName && firstName !== 'Guest' ? `${firstName}'s Study Graph` : 'Study';
 
         document.getElementById('sidebarFriendsCount').textContent = String(state.friends.length);
 
@@ -2290,25 +2354,7 @@
         document.getElementById('statTodayBar').style.width = `${goalPct}%`;
 
         document.getElementById('statStreak').textContent = String(myStats.currentStreak);
-        document.getElementById('statLongestStreak').textContent = `Best: ${myStats.longestStreak} days`;
-
         document.getElementById('statWeekHours').textContent = `${myStats.weekHours.toFixed(1)}h`;
-        const wkDiff = myStats.weekHours - myStats.prevWeekHours;
-        const wkSign = wkDiff >= 0 ? '+' : '';
-        document.getElementById('statWeekDelta').textContent = `${wkSign}${wkDiff.toFixed(1)}h`;
-        document.getElementById('statWeekAvg').textContent = `Avg: ${(myStats.weekHours / 7).toFixed(1)}h/day`;
-
-        document.getElementById('statRank').textContent = `#${myRank}`;
-        document.getElementById('statRankTotal').textContent = `of ${leaderboard.length}`;
-        if (state.friends.length === 0) {
-          document.getElementById('statRankHint').textContent = 'Add friends to compare';
-        } else if (myRank === 1) {
-          document.getElementById('statRankHint').textContent = 'Leading the circle';
-        } else {
-          const leader = leaderboard[0];
-          const gap = Math.max(0.1, leader.stats.weekHours - myStats.weekHours);
-          document.getElementById('statRankHint').textContent = `${gap.toFixed(1)}h behind ${leader.name}`;
-        }
 
         const formattedYear = Number.isInteger(myStats.yearHours) ? String(myStats.yearHours) : myStats.yearHours.toFixed(1).replace(/\.0$/, '');
         document.getElementById('graphYearTotalPill').textContent = `${formattedYear}h in 52 weeks`;
@@ -2370,34 +2416,6 @@
           `).join('');
         }
 
-        // Overview Leaderboard
-        const lbEl = document.getElementById('overviewLeaderboardList');
-        const maxWeek = Math.max(1, ...leaderboard.map((e) => e.stats.weekHours));
-        lbEl.innerHTML = leaderboard.map((entry, idx) => {
-          const pct = Math.round((entry.stats.weekHours / maxWeek) * 100);
-          const avatarCell = entry.isMe
-            ? `<div class="w-8 h-8 rounded-full overflow-hidden border border-white/[0.24] shrink-0">${renderAvatarMarkup(state.user)}</div>`
-            : `<div class="w-8 h-8 rounded-full bg-white/[0.08] text-white/90 flex items-center justify-center text-xs font-mono font-semibold shrink-0">${escapeHtml((entry.name || '?')[0].toUpperCase())}</div>`;
-          return `
-            <div data-pick-friend="${entry.isMe ? '' : entry.id}" class="flex items-center gap-3 p-2.5 rounded-xl ${entry.isMe ? 'bg-white/[0.06] border border-white/[0.14]' : 'bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.05] cursor-pointer'} transition">
-              <span class="w-5 text-xs font-mono text-white/45 text-center">#${idx + 1}</span>
-              ${avatarCell}
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-medium text-white truncate">${escapeHtml(entry.name)} ${entry.isMe ? '<span class="text-white/75 font-normal">(You)</span>' : ''}</span>
-                  <span class="text-xs font-mono text-white/90 tabular">${entry.stats.weekHours.toFixed(1)}h</span>
-                </div>
-                <div class="mt-1.5 flex items-center gap-2">
-                  <div class="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
-                    <div class="h-full rounded-full ${entry.isMe ? 'bg-white' : 'bg-white/45'}" style="width:${pct}%"></div>
-                  </div>
-                  <span class="text-[10px] font-mono text-white/45 tabular">${entry.stats.currentStreak}d</span>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
         renderPluginsUI();
         renderFriendsView(myStats);
         updateFocusProjections();
@@ -2420,7 +2438,7 @@
               </div>
               <div class="space-y-1 max-w-sm mx-auto">
                 <h3 class="text-sm font-semibold text-white">No study friends yet</h3>
-                <p class="text-xs text-white/50 leading-relaxed">Tap Copy Invite Link to send your friend link, or click Add Friend to paste theirs and compare purple study graphs.</p>
+                <p class="text-xs text-white/50 leading-relaxed">Tap Copy Invite Link to send your friend link, or click Add Friend to paste theirs and compare study graphs.</p>
               </div>
             </div>
           `;
@@ -2602,24 +2620,19 @@
       document.querySelectorAll('[data-nav]').forEach((btn) => {
         btn.addEventListener('click', () => switchView(btn.getAttribute('data-nav')));
       });
-      document.querySelectorAll('[data-nav-jump]').forEach((btn) => {
-        btn.addEventListener('click', () => switchView(btn.getAttribute('data-nav-jump')));
+      document.addEventListener('click', (e) => {
+        const jumpBtn = e.target.closest('[data-nav-jump]');
+        if (jumpBtn) switchView(jumpBtn.getAttribute('data-nav-jump'));
       });
 
       // Quick add buttons
-      document.querySelectorAll('[data-quick-add]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const hrs = Number(btn.getAttribute('data-quick-add'));
-          const todayKey = getTodayKey();
-          state.logs[todayKey] = Math.round(((state.logs[todayKey] || 0) + hrs) * 100) / 100;
-          state.sessions.unshift({
-            id: `s_${Date.now()}`, date: todayKey, hours: hrs, note: 'Quick logged study block'
-          });
-          saveState();
-          renderAll();
-          showToast(`Added +${hrs}h to today's purple graph`);
+      const overviewFocusBtn = document.getElementById('overviewStartFocusBtn');
+      if (overviewFocusBtn) {
+        overviewFocusBtn.addEventListener('click', () => {
+          switchView('focus');
+          if (!timerState.running) toggleTimer();
         });
-      });
+      }
 
       // Toggle routine completion -> auto-log / reverse today's hours
       document.getElementById('overviewRoutinesList').addEventListener('click', (e) => {
@@ -2724,19 +2737,7 @@
         copyTextToClipboard(link, 'Friend invite link copied! Send it to add friends.');
       }
       document.getElementById('copyInviteLinkBtn').addEventListener('click', handleCopyInviteLink);
-      document.getElementById('overviewCopyInviteBtn').addEventListener('click', handleCopyInviteLink);
 
-      document.getElementById('overviewLeaderboardList').addEventListener('click', (e) => {
-        const row = e.target.closest('[data-pick-friend]');
-        if (!row) return;
-        const fid = row.getAttribute('data-pick-friend');
-        if (fid) {
-          state.selectedCompareFriendId = fid;
-          saveState();
-          renderAll();
-          switchView('friends');
-        }
-      });
 
       document.getElementById('overviewCompareSelect').addEventListener('change', (e) => {
         state.overviewCompareFriendId = e.target.value;
@@ -2781,7 +2782,7 @@
         const displaySec = timerState.mode === 'pomodoro' ? timerState.secondsRemaining : timerState.elapsedSeconds;
         const formatted = formatClock(displaySec);
         document.getElementById('timerDisplay').textContent = formatted;
-        document.title = timerState.running ? `${formatted} · Kairo` : 'Kairo — Study Hours & Purple Contribution Graph';
+        document.title = timerState.running ? `${formatted} · Kairo` : 'Kairo — Study Tracker, Focus Timer & Coding Sync';
         document.getElementById('desktopMiniTimerText').textContent = formatted;
         document.getElementById('mobileMiniTimerPill').textContent = formatted;
 
@@ -2816,7 +2817,8 @@
         const mins = Math.floor(timerState.elapsedSeconds / 60);
         document.getElementById('focusElapsedReadout').textContent = `${mins} min`;
         const todayNow = Number(state.logs[getTodayKey()] || 0);
-        const projected = todayNow + timerState.elapsedSeconds / 3600;
+        const unloggedSec = Math.max(0, timerState.elapsedSeconds - timerState.autoLoggedMinutes * 60);
+        const projected = todayNow + unloggedSec / 3600;
         document.getElementById('focusProjectedToday').textContent = `${projected.toFixed(2)}h`;
       }
 
@@ -2828,58 +2830,96 @@
         timerState.running = false;
       }
 
+      function flushAutoFocusMinutes() {
+        const wholeMins = Math.floor(timerState.elapsedSeconds / 60);
+        const deltaMins = wholeMins - timerState.autoLoggedMinutes;
+        if (deltaMins <= 0) return 0;
+        const deltaHrs = Math.round((deltaMins / 60) * 100) / 100;
+        const todayKey = getTodayKey();
+        state.logs[todayKey] = Math.round(((state.logs[todayKey] || 0) + deltaHrs) * 100) / 100;
+        timerState.autoLoggedMinutes = wholeMins;
+        saveState();
+        renderAll();
+        return deltaMins;
+      }
+
+      function advanceTimerByWallClock() {
+        if (!timerState.running || !timerState.lastTickMs) return;
+        const now = Date.now();
+        const deltaSec = Math.floor((now - timerState.lastTickMs) / 1000);
+        if (deltaSec <= 0) return;
+        timerState.lastTickMs += deltaSec * 1000;
+        timerState.elapsedSeconds += deltaSec;
+        if (timerState.mode === 'pomodoro') {
+          timerState.secondsRemaining = Math.max(0, timerState.secondsRemaining - deltaSec);
+          if (timerState.secondsRemaining === 0) {
+            finishAndLogTimer(true);
+            return;
+          }
+        }
+        flushAutoFocusMinutes();
+        updateTimerUI();
+      }
+
       function toggleTimer() {
         if (timerState.running) {
+          advanceTimerByWallClock();
+          const savedMins = flushAutoFocusMinutes();
           stopTimerInterval();
           updateTimerUI();
+          if (savedMins > 0) showToast(`Auto-recorded ${savedMins}m from Focus Mode`);
           return;
         }
         stopTimerInterval();
         timerState.running = true;
-        timerState.intervalId = setInterval(() => {
-          timerState.elapsedSeconds += 1;
-          if (timerState.mode === 'pomodoro') {
-            timerState.secondsRemaining = Math.max(0, timerState.secondsRemaining - 1);
-            if (timerState.secondsRemaining === 0) {
-              finishAndLogTimer(true);
-              return;
-            }
-          }
-          updateTimerUI();
-        }, 1000);
+        timerState.lastTickMs = Date.now();
+        timerState.intervalId = setInterval(advanceTimerByWallClock, 1000);
         updateTimerUI();
       }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && timerState.running) advanceTimerByWallClock();
+      });
 
       function resetTimer() {
         stopTimerInterval();
         timerState.elapsedSeconds = 0;
+        timerState.autoLoggedMinutes = 0;
+        timerState.lastTickMs = 0;
         timerState.secondsRemaining = timerState.presetMinutes * 60;
         updateTimerUI();
       }
 
       function finishAndLogTimer(autoCompleted = false) {
+        if (timerState.running) advanceTimerByWallClock();
         stopTimerInterval();
-        const mins = Math.max(1, Math.round(timerState.elapsedSeconds / 60));
+        const totalMins = Math.max(1, Math.round(timerState.elapsedSeconds / 60));
         if (timerState.elapsedSeconds < 10 && !autoCompleted) {
-          showToast('Run the timer for at least 10 seconds to log a session');
+          showToast('Run Focus Mode for at least 10 seconds to log a session');
           updateTimerUI();
           return;
         }
-        const hrs = Math.round((mins / 60) * 100) / 100;
+        const remainingMins = Math.max(0, totalMins - timerState.autoLoggedMinutes);
         const todayKey = getTodayKey();
-        state.logs[todayKey] = Math.round(((state.logs[todayKey] || 0) + hrs) * 100) / 100;
+        if (remainingMins > 0) {
+          const addHrs = Math.round((remainingMins / 60) * 100) / 100;
+          state.logs[todayKey] = Math.round(((state.logs[todayKey] || 0) + addHrs) * 100) / 100;
+        }
+        const totalHrs = Math.round((totalMins / 60) * 100) / 100;
         const note = document.getElementById('focusNoteInput').value.trim();
         state.sessions.unshift({
-          id: `s_${Date.now()}`, date: todayKey, hours: hrs,
-          note: note || `${timerState.mode === 'pomodoro' ? 'Pomodoro' : 'Focus'} session (${mins}m)`
+          id: `s_${Date.now()}`, date: todayKey, hours: totalHrs,
+          note: note || `${timerState.mode === 'pomodoro' ? 'Pomodoro' : 'Focus'} session (${totalMins}m)`
         });
         document.getElementById('focusNoteInput').value = '';
         timerState.elapsedSeconds = 0;
+        timerState.autoLoggedMinutes = 0;
+        timerState.lastTickMs = 0;
         timerState.secondsRemaining = timerState.presetMinutes * 60;
         saveState();
         renderAll();
         updateTimerUI();
-        showToast(`Logged ${mins}m (${hrs.toFixed(2)}h) to today's purple graph`);
+        showToast(`Recorded ${totalMins}m (${totalHrs.toFixed(2)}h) to today's graph`);
       }
 
       document.getElementById('modePomodoroBtn').addEventListener('click', () => {
@@ -2971,6 +3011,8 @@
       }
 
       document.getElementById('desktopSignInBanner').addEventListener('click', () => openAuthModal(null));
+      const mobSignInEl = document.getElementById('mobileSignInBtn');
+      if (mobSignInEl) mobSignInEl.addEventListener('click', () => openAuthModal(null));
       document.getElementById('continueGoogleBtn').addEventListener('click', () => selectAuthProvider('google'));
       document.getElementById('continueAppleBtn').addEventListener('click', () => selectAuthProvider('apple'));
       document.getElementById('settingsGoogleBtn').addEventListener('click', () => openAuthModal('google'));
@@ -3321,7 +3363,7 @@
       document.getElementById('pluginAutoGraphToggle').addEventListener('change', (e) => {
         state.pluginAutoLogToGraph = Boolean(e.target.checked);
         saveState();
-        showToast(state.pluginAutoLogToGraph ? 'Plugin activity will update Purple Graph' : 'Plugin activity tracked separately');
+        showToast(state.pluginAutoLogToGraph ? 'Plugin activity will update Contribution Graph' : 'Plugin activity tracked separately');
       });
 
       document.getElementById('pluginsSyncAllBtn').addEventListener('click', syncAllConnectedPlugins);
@@ -3332,6 +3374,14 @@
         if (!pid || !state.plugins[pid]) return;
         state.plugins[pid].handle = e.target.value;
         saveState();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const pid = e.target.getAttribute && e.target.getAttribute('data-plugin-handle');
+        if (!pid || !state.plugins[pid]) return;
+        e.preventDefault();
+        syncSinglePlugin(pid, false);
       });
 
       document.addEventListener('click', (e) => {

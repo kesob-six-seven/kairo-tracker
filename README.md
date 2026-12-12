@@ -1,18 +1,21 @@
-# Kairo — Study Hours & Purple Contribution Graph
+# Kairo — Study Tracker, Focus Timer & Coding Sync
 
-Kairo runs side-by-side as:
-1. A **standalone HTML file** (`public/index.html`) that auto-saves in durable web storage (`localStorage` + `IndexedDB`) with zero manual JSON backups.
-2. An **installable Phone App (PWA)** (`manifest.json` + `sw.js`).
-3. A **native Android APK** via Capacitor + GitHub Actions (`.github/workflows/build-apk.yml`).
-4. A **zero-dependency Cloud Sync server** (`server.py` + `kairo_cloud.db`) so users' study graphs, routines, and friends stay synced automatically across devices.
+Kairo is a minimalist study consistency tracker that runs side-by-side as a **Web App**, **Installable PWA**, and **Native Android APK**.
 
-## Automatic Web & Cloud Sync
-- By default, every study session and routine check-off is saved automatically in the browser's web storage (`localStorage` + `IndexedDB`).
-- To enable **cross-device Cloud Sync** across laptop and phone:
-  1. Deploy `server.py` on any HTTPS host (Render, Railway, Fly.io, or your own VPS) using `python3 server.py`.
-  2. In Kairo, sign in with Google or Apple ID, open **Profile & Settings → Cloud & Web Sync**, and paste your HTTPS server URL (e.g. `https://kairo.yourdomain.com`).
-  3. All changes automatically sync to `kairo_cloud.db` and restore on any device when signing in.
+## Core Features
+- **Auto-Recording Focus Mode:** Wall-clock Pomodoro and Stopwatch timer that records your real focused minutes automatically—even when your phone screen locks.
+- **Coding Platform Sync:** Connects directly to **GitHub**, **LeetCode**, **Codeforces**, and **AtCoder** (plus quick tracking for **CodeChef** and **GeeksforGeeks**) to record daily commits and solved problems.
+- **52-Week Activity Graph & Insights:** Visualizes daily consistency, streaks, weekly totals, and study routines.
+- **Friends & Head-to-Head:** Search existing Kairo profiles in your database or share an invite link to compare 52-week study graphs side by side.
+- **Automatic Web & Cloud Sync:** Saves automatically in browser storage (`localStorage` + `IndexedDB`) and syncs across laptop and phone via `server.py` (`kairo_cloud.db`).
 
-## Install on Phone (PWA or Android APK)
-- **PWA (iOS & Android):** Open your hosted HTTPS URL on your phone and tap **Add to Home Screen** / **Install app**.
-- **Native Android APK:** Push this folder to GitHub → **Actions** → **Build Kairo Android APK** → download `app-debug.apk`.
+## Build Android APK on GitHub
+1. Push this repository to GitHub on the `main` branch (including `.github/workflows/build-apk.yml`).
+2. Open **Actions → Build Kairo Android APK** and download the `kairo-android-apk` artifact.
+3. Unzip and install `app-debug.apk` on your Android phone.
+
+## Run Cloud Sync & Web Server (Optional)
+```bash
+python3 server.py
+```
+Deploy `server.py` on any HTTPS host (Render, Railway, Fly.io, or a VPS), then paste your HTTPS URL in **Profile & Settings → Cloud & Web Sync**.

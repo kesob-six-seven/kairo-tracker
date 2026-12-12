@@ -1,7 +1,7 @@
 {
   "name": "kairo-study-tracker",
   "version": "1.0.0",
-  "description": "Kairo \u2014 Purple GitHub-style study tracker (Website + PWA + Capacitor Android/iOS app)",
+  "description": "Kairo \u2014 Study tracker with auto-recording focus mode, coding platform sync, cloud sync, and friend comparisons (Website + PWA + Capacitor Android/iOS app)",
   "scripts": {
     "serve": "python3 server.py",
     "cap:sync": "npx cap sync",

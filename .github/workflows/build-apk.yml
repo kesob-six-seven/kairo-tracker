@@ -26,6 +26,11 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply Kairo Website App Icon
+        run: |
+          cp -r android-icons/mipmap-* android/app/src/main/res/
+          cp android-icons/values/ic_launcher_background.xml android/app/src/main/res/values/ic_launcher_background.xml
+
       - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug
