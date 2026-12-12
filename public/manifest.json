@@ -1,5 +1,5 @@
 {
-  "name": "Kairo \u2014 Study Tracker & Coding Sync",
+  "name": "Kairo Tracker",
   "short_name": "Kairo",
   "description": "Auto-recording focus timer, coding platform sync (GitHub, LeetCode, Codeforces, AtCoder), daily routines, cloud sync, and friend comparisons.",
   "start_url": "./index.html",

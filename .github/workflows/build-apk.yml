@@ -1,9 +1,12 @@
-name: Build Kairo Android APK
+name: Build & Release Kairo Tracker APK
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -32,12 +35,25 @@ jobs:
           cp android-icons/values/ic_launcher_background.xml android/app/src/main/res/values/ic_launcher_background.xml
           python3 apply_android_theme.py
 
-      - name: Build Debug APK
+      - name: Build Android APK
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Upload Kairo APK Artifact
+      - name: Prepare Release APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk kairo-tracker.apk
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kairo-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: kairo-tracker-apk
+          path: kairo-tracker.apk
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Kairo Tracker (Android APK)
+          body: |
+            Download **kairo-tracker.apk** below to install Kairo Tracker on Android.
+          files: kairo-tracker.apk
+          make_latest: true

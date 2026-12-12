@@ -1,4 +1,4 @@
-# Kairo — Study Tracker, Focus Timer & Coding Sync
+# Kairo Tracker
 
 Kairo is a minimalist study consistency tracker that runs side-by-side as a **Web App**, **Installable PWA**, and **Native Android APK**.
 
