@@ -30,18 +30,7 @@ jobs:
         run: |
           cp -r android-icons/mipmap-* android/app/src/main/res/
           cp android-icons/values/ic_launcher_background.xml android/app/src/main/res/values/ic_launcher_background.xml
-          python3 -c '
-          from pathlib import Path
-          p = Path("android/app/src/main/res/values/styles.xml")
-          if p.exists():
-              s = p.read_text(encoding="utf-8")
-              if "windowBackground" not in s:
-                  s = s.replace("</style>", "    <item name="android:windowBackground">#08080A</item>
-    <item name="android:statusBarColor">#08080A</item>
-    <item name="android:navigationBarColor">#08080A</item>
-    </style>", 1)
-                  p.write_text(s, encoding="utf-8")
-          '
+          python3 apply_android_theme.py
 
       - name: Build Debug APK
         working-directory: android
