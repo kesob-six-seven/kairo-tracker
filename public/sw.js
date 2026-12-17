@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kairo-study-v1';
+const CACHE_NAME = 'kairo-study-v1.5';
 const CORE_ASSETS = [
   './',
   './index.html',

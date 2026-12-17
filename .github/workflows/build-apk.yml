@@ -14,6 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read App Version
+        id: meta
+        run: |
+          RAW_VER=$(node -p "require('./package.json').version")
+          SHORT_VER=$(echo "$RAW_VER" | sed -E 's/\.0$//')
+          echo "version=$SHORT_VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$SHORT_VER" >> "$GITHUB_OUTPUT"
+          echo "apk=kairo-tracker-v$SHORT_VER.apk" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -29,7 +38,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Apply Kairo Website App Icon & Dark Launch Theme
+      - name: Apply App Icon, Dark Theme & Version ${{ steps.meta.outputs.tag }}
         run: |
           cp -r android-icons/mipmap-* android/app/src/main/res/
           cp android-icons/values/ic_launcher_background.xml android/app/src/main/res/values/ic_launcher_background.xml
@@ -39,21 +48,27 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Prepare Release APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk kairo-tracker.apk
+      - name: Prepare Versioned Release APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "${{ steps.meta.outputs.apk }}"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kairo-tracker-apk
-          path: kairo-tracker.apk
+          name: kairo-tracker-${{ steps.meta.outputs.tag }}-apk
+          path: ${{ steps.meta.outputs.apk }}
 
-      - name: Publish to GitHub Releases
+      - name: Publish Versioned GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Kairo Tracker (Android APK)
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Kairo Tracker ${{ steps.meta.outputs.tag }}
           body: |
-            Download **kairo-tracker.apk** below to install Kairo Tracker on Android.
-          files: kairo-tracker.apk
+            ### Kairo Tracker ${{ steps.meta.outputs.tag }}
+            Download **${{ steps.meta.outputs.apk }}** below to install or update Kairo Tracker on Android.
+            - New full-bleed 2x2 matte-purple app icon
+            - Interactive 7-day calendar & auto-scrolled contribution graph
+            - Compact screenshot layout across Home, Focus, Sync, and Friends
+            - Interactive Pomodoro ring filling accurately from 0% to 100%
+            - Live Phone <-> PC cloud sync & 1-tap Friend Codes
+          files: ${{ steps.meta.outputs.apk }}
           make_latest: true

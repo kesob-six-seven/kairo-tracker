@@ -1,6 +1,6 @@
 {
   "name": "kairo-tracker",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "description": "Kairo \u2014 Study tracker with auto-recording focus mode, coding platform sync, cloud sync, and friend comparisons (Website + PWA + Capacitor Android/iOS app)",
   "scripts": {
     "serve": "python3 server.py",
