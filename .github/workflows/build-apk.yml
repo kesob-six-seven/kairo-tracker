@@ -69,6 +69,7 @@ jobs:
             - Interactive 7-day calendar & auto-scrolled contribution graph
             - Compact screenshot layout across Home, Focus, Sync, and Friends
             - Interactive Pomodoro ring filling accurately from 0% to 100%
-            - Live Phone <-> PC cloud sync & 1-tap Friend Codes
+            - Minimal @username profile & friend comparisons (no login required)
+            - Ask-first timer switch protection & lock-screen focus notifications
           files: ${{ steps.meta.outputs.apk }}
           make_latest: true

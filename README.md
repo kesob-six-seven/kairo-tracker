@@ -15,4 +15,4 @@ Minimalist study consistency tracker for Web, PWA, and Android.
 - **Focus Mode** — Interactive Pomodoro & Stopwatch with background lock-screen notifications and auto-logging.
 - **Coding Sync** — Live activity from GitHub, LeetCode, Codeforces, and AtCoder.
 - **Activity Graph** — 52-week contribution heatmap, streaks, and daily routines.
-- **Cloud Sync & Friends** — Instant Phone ↔ PC sync and head-to-head friend comparisons.
+- **Friends** — Add friends by `@username` with no login required and compare study graphs head-to-head.

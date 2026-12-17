@@ -563,10 +563,7 @@
           <span id="desktopMiniTimerText" class="text-xs font-mono text-white/90 tabular">00:00</span>
         </div>
 
-        <button id="desktopSignInBanner" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-xs font-medium text-white/90 transition">
-          <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-          <span>Account & Cloud Sync</span>
-        </button>
+        <button id="desktopSignInBanner" type="button" class="hidden"></button>
 
         <button id="desktopSettingsBtn" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium">
           <div id="sidebarAvatar" class="w-8 h-8 rounded-full overflow-hidden border border-white/[0.18] shrink-0 bg-[#18181C]"></div>
@@ -970,53 +967,45 @@
     </nav>
   </div>
 
-  <!-- MODAL: SIGN IN (GOOGLE & APPLE ID ONLY — ZERO CLUTTER) -->
+  <!-- MODAL: MINIMAL PROFILE HANDLE (NO LOGIN) -->
   <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="panel w-full max-w-sm p-5 space-y-4 shadow-2xl border-white/[0.12]">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-white">Kairo Account</h3>
-          <p class="text-[11px] text-[#8E8E98] mt-0.5">Sign in or link your Phone &amp; PC in 1 tap</p>
+          <h3 class="text-base font-bold text-white">Your Profile</h3>
+          <p class="text-[11px] text-[#8E8E98] mt-0.5">Choose the name &amp; @username shown to friends</p>
         </div>
         <button data-close-modal="authModal" class="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.06]">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- Quick Mode Toggle: Create/Sign In vs Link Phone/PC -->
-      <div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#111114] border border-white/[0.07]">
-        <button id="authTabNewBtn" type="button" class="py-2 rounded-full text-xs font-bold bg-white text-[#09090B]">Account</button>
-        <button id="authTabLinkBtn" type="button" class="py-2 rounded-full text-xs font-semibold text-[#8E8E98]">Link Device</button>
-      </div>
-
-      <!-- Step 1: Simple 1-Form Account Login (works offline + auto-creates Sync Key) -->
       <form id="authDetailsForm" class="space-y-3">
-        <div class="hidden">
-          <span id="authProviderBadge">Kairo Account</span>
-          <button id="authBackBtn" type="button"></button>
-        </div>
         <div>
-          <label for="authNameInput" class="block text-xs text-[#8E8E98] mb-1">Your Name</label>
+          <label for="authNameInput" class="block text-xs text-[#8E8E98] mb-1">Display Name</label>
           <input id="authNameInput" type="text" required placeholder="e.g. Kesob" class="w-full bg-[#111114] border border-white/[0.09] rounded-xl px-3 py-2.5 text-sm text-white placeholder-[#7E7E8A] focus:outline-none focus:border-[#8B5CF6]" />
         </div>
         <div>
-          <label for="authEmailInput" class="block text-xs text-[#8E8E98] mb-1">Email or @handle</label>
-          <input id="authEmailInput" type="text" required placeholder="you@gmail.com or @kesob" class="w-full bg-[#111114] border border-white/[0.09] rounded-xl px-3 py-2.5 text-sm text-white placeholder-[#7E7E8A] focus:outline-none focus:border-[#8B5CF6]" />
+          <label for="authEmailInput" class="block text-xs text-[#8E8E98] mb-1">Username (shown to friends)</label>
+          <input id="authEmailInput" type="text" required placeholder="@kesob" class="w-full bg-[#111114] border border-white/[0.09] rounded-xl px-3 py-2.5 text-sm font-mono text-white placeholder-[#7E7E8A] focus:outline-none focus:border-[#8B5CF6]" />
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-full bg-white hover:bg-[#F4F4F6] text-[#09090B] text-sm font-bold">Continue &amp; Enable Sync</button>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-white hover:bg-[#F4F4F6] text-[#09090B] text-sm font-bold">Save Profile</button>
       </form>
 
-      <!-- Step 2: Link Phone <-> PC with Sync Key -->
-      <div id="authLinkDeviceStep" class="hidden space-y-3">
-        <p class="text-xs text-[#8E8E98]">Already using Kairo on your Phone or PC? Paste your Sync Key from Settings to pull your whole account &amp; study graph.</p>
-        <input id="authSyncKeyInput" type="text" placeholder="KAIRO-XXXX-XXXX" class="w-full bg-[#111114] border border-white/[0.1] rounded-xl px-3 py-2.5 text-sm font-mono text-[#C4B5FD] placeholder-[#7E7E8A] focus:outline-none focus:border-[#8B5CF6]" />
-        <button id="authLinkPullBtn" type="button" class="w-full py-2.5 rounded-full bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-bold">Connect &amp; Sync Account</button>
-      </div>
-
-      <!-- Hidden legacy hooks -->
-      <div id="authProviderStep" class="hidden">
-        <button id="continueGoogleBtn" type="button"></button>
-        <button id="continueAppleBtn" type="button"></button>
+      <!-- Hidden legacy compatibility hooks -->
+      <div class="hidden">
+        <button id="authTabNewBtn" type="button"></button>
+        <button id="authTabLinkBtn" type="button"></button>
+        <span id="authProviderBadge"></span>
+        <button id="authBackBtn" type="button"></button>
+        <div id="authLinkDeviceStep">
+          <input id="authSyncKeyInput" type="text" />
+          <button id="authLinkPullBtn" type="button"></button>
+        </div>
+        <div id="authProviderStep">
+          <button id="continueGoogleBtn" type="button"></button>
+          <button id="continueAppleBtn" type="button"></button>
+        </div>
       </div>
     </div>
   </div>
@@ -1089,53 +1078,44 @@
     </div>
   </div>
 
-  <!-- MODAL: FIND & ADD FRIEND FROM REAL USER DATA -->
+  <!-- MODAL: ULTRA-MINIMAL ADD FRIEND BY @USERNAME -->
   <div id="addFriendModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="panel w-full max-w-md p-5 space-y-4 shadow-2xl border-white/[0.12] max-h-[88dvh] overflow-y-auto">
+    <div class="panel w-full max-w-sm p-5 space-y-4 shadow-2xl border-white/[0.12]">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-white">Add Study Friend</h3>
-          <p class="text-[11px] text-[#8E8E98] mt-0.5">Add by Kairo Friend Code, live GitHub username, or name</p>
+          <h3 class="text-base font-bold text-white">Add Friend</h3>
+          <p class="text-[11px] text-[#8E8E98] mt-0.5">Add by @username — no login needed</p>
         </div>
         <button data-close-modal="addFriendModal" class="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.06]">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- Your Shareable Friend Code -->
-      <div class="panel-soft p-3.5 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-semibold text-[#8E8E98]">Your Kairo Friend Code</span>
-          <span class="text-[10px] font-semibold text-[#C4B5FD]">Live Synced</span>
+      <!-- Your Shareable @username -->
+      <div class="panel-soft p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10.5px] text-[#8E8E98]">Your username</div>
+          <div id="myFriendCodeDisplay" class="text-sm font-mono font-bold text-[#C4B5FD] truncate">@guest</div>
         </div>
-        <div class="flex items-center gap-2">
-          <code id="myFriendCodeDisplay" class="flex-1 px-3 py-2 rounded-xl bg-[#0D0D10] border border-white/[0.08] text-xs font-mono font-bold text-[#C4B5FD] tracking-wider truncate">KAIRO-GUEST</code>
-          <button id="copyMyFriendCodeBtn" type="button" class="px-3 py-2 rounded-xl bg-white text-[#09090B] text-xs font-bold shrink-0">Copy</button>
-          <button id="shareMyFriendCodeBtn" type="button" class="px-3 py-2 rounded-xl bg-[#1D1D24] border border-white/[0.12] text-white text-xs font-semibold shrink-0">Share</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="copyMyFriendCodeBtn" type="button" class="px-3 py-1.5 rounded-full bg-white text-[#09090B] text-xs font-bold">Copy</button>
+          <button id="shareMyFriendCodeBtn" type="button" class="px-3 py-1.5 rounded-full bg-[#1D1D24] border border-white/[0.1] text-white text-xs font-semibold">Share</button>
         </div>
       </div>
 
-      <!-- 1-Tap Quick Add (Friend Code OR GitHub Username) -->
+      <!-- Single clean @username input -->
       <div class="space-y-2">
-        <label for="quickAddFriendInput" class="block text-xs font-semibold text-white/80">Add by Friend Code or GitHub username</label>
+        <label for="quickAddFriendInput" class="block text-xs font-semibold text-white/80">Friend's @username</label>
         <div class="flex gap-2">
-          <input id="quickAddFriendInput" type="text" autocomplete="off" placeholder="KAIRO-XXXX or github handle" class="flex-1 min-w-0 bg-[#111114] border border-white/[0.1] rounded-xl px-3 py-2.5 text-sm text-white placeholder-[#7E7E8A] focus:outline-none focus:border-[#8B5CF6]" />
+          <input id="quickAddFriendInput" type="text" autocomplete="off" placeholder="@username" class="flex-1 min-w-0 bg-[#111114] border border-white/[0.1] rounded-xl px-3 py-2.5 text-sm font-mono text-white placeholder-[#7E7E8A] focus:outline-none focus:border-[#8B5CF6]" />
           <button id="quickAddFriendBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-bold shrink-0">Add</button>
         </div>
-        <p class="text-[11px] text-[#7E7E8A]">Type any GitHub handle to pull their live coding graph, or paste a friend's Kairo Code.</p>
       </div>
 
-      <!-- Quick Custom Study Buddy (No account needed) -->
-      <div class="pt-3 border-t border-white/[0.07] space-y-2">
-        <div class="text-xs font-semibold text-white/75">Or add a local study buddy</div>
-        <div class="flex gap-2">
-          <input id="quickBuddyNameInput" type="text" placeholder="Friend's name (e.g. Rohan)" class="flex-1 min-w-0 bg-[#111114] border border-white/[0.09] rounded-xl px-3 py-2 text-xs text-white placeholder-[#7E7E8A] focus:outline-none focus:border-white/35" />
-          <button id="quickBuddyAddBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#1B1B20] border border-white/[0.12] text-xs font-semibold text-white shrink-0">Add Buddy</button>
-        </div>
-      </div>
-
-      <!-- Hidden compatibility elements so existing references stay 100% valid -->
+      <!-- Hidden compatibility hooks -->
       <div class="hidden">
+        <input id="quickBuddyNameInput" type="text" />
+        <button id="quickBuddyAddBtn" type="button"></button>
         <input id="friendSearchInput" type="search" />
         <div id="friendSearchResults"></div>
         <input id="friendInvitePasteInput" type="text" />
@@ -1187,7 +1167,7 @@
           </div>
           <div class="min-w-0 flex-1 space-y-1">
             <div id="profileHeaderName" class="text-sm font-semibold text-white truncate">Guest Profile</div>
-            <div id="profileHeaderAccount" class="text-xs font-mono text-white/50 truncate">Not signed in</div>
+            <div id="profileHeaderAccount" class="text-xs font-mono text-white/50 truncate">Tap to edit username</div>
             <div class="flex items-center gap-2 pt-0.5">
               <button id="uploadAvatarTextBtn" type="button" class="text-[11px] font-medium text-white/75 hover:text-white/90 transition">Upload photo</button>
               <button id="removePhotoBtn" type="button" class="hidden text-[11px] text-white/50 hover:text-red-300 transition">Remove</button>
@@ -1201,28 +1181,17 @@
         </div>
       </div>
 
-      <!-- Kairo Account & Phone <-> PC Live Sync -->
-      <div class="panel-soft p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-white/80">Kairo Account</span>
-          <span id="accountStatusPill" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#1D1D24] text-[#C4B5FD]">Guest</span>
+      <!-- Hidden compatibility hooks (no login/sync clutter) -->
+      <div class="hidden">
+        <span id="accountStatusPill"></span>
+        <div id="accountSignedOutActions">
+          <button id="settingsGoogleBtn" type="button"></button>
+          <button id="settingsAppleBtn" type="button"></button>
         </div>
-
-        <div id="accountSignedOutActions" class="grid grid-cols-2 gap-2">
-          <button id="settingsGoogleBtn" type="button" class="py-2 px-3 rounded-full bg-white text-[#09090B] text-xs font-bold flex items-center justify-center gap-1.5">
-            <span>Sign In / Create</span>
-          </button>
-          <button id="settingsAppleBtn" type="button" class="py-2 px-3 rounded-full bg-[#1D1D24] border border-white/[0.12] text-white text-xs font-semibold flex items-center justify-center gap-1.5">
-            <span>Link Phone / PC</span>
-          </button>
-        </div>
-
-        <div id="accountSignedInRow" class="hidden flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div id="accountEmailLabel" class="text-xs font-mono text-white truncate"></div>
-            <div id="accountProviderLabel" class="text-[11px] text-[#C4B5FD]"></div>
-          </div>
-          <button id="signOutBtn" type="button" class="px-3 py-1 rounded-full bg-white/[0.08] text-[11px] text-white/85 shrink-0">Sign out</button>
+        <div id="accountSignedInRow">
+          <div id="accountEmailLabel"></div>
+          <div id="accountProviderLabel"></div>
+          <button id="signOutBtn" type="button"></button>
         </div>
       </div>
 
@@ -1256,44 +1225,18 @@
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
 
-        <!-- Live Phone <-> PC Cloud Sync (Zero Server Setup) -->
-        <div class="pt-2 border-t border-white/[0.06] space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i data-lucide="smartphone" class="w-3.5 h-3.5 text-[#C4B5FD]"></i>
-              <span class="text-xs font-semibold text-white">Phone &harr; PC Live Sync</span>
-            </div>
-            <span id="cloudSyncBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#1D1D24] text-[#C4B5FD]">Ready</span>
-          </div>
-
-          <div class="panel-soft p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div id="cloudSyncStatusTitle" class="text-xs text-white font-semibold">Live Cloud Sync Ready</div>
-                <div id="cloudSyncLastSaved" class="text-[11px] text-[#8E8E98] truncate">Paste your Sync Key on your other device</div>
-              </div>
-            </div>
-
-            <!-- Your Sync Key -->
-            <div class="space-y-1.5">
-              <div class="text-[11px] text-[#8E8E98]">Your Sync Key (use the same key on Phone &amp; PC)</div>
-              <div class="flex items-center gap-1.5">
-                <input id="syncKeyInput" type="text" placeholder="KAIRO-XXXX-XXXX" class="flex-1 min-w-0 bg-[#0D0D10] border border-white/[0.09] rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-[#C4B5FD] focus:outline-none focus:border-[#8B5CF6]" />
-                <button id="copySyncKeyBtn" type="button" class="px-2.5 py-2 rounded-xl bg-white/[0.08] text-[11px] font-semibold text-white shrink-0">Copy</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <button id="syncNowBtn" type="button" class="py-2 px-3 rounded-full bg-white text-[#09090B] text-xs font-bold">Push to Cloud</button>
-              <button id="pullCloudBtn" type="button" class="py-2 px-3 rounded-full bg-[#8B5CF6] text-white text-xs font-bold">Pull from Cloud</button>
-            </div>
-
-            <!-- Hidden legacy endpoint input for compatibility -->
-            <input id="cloudEndpointInput" type="url" class="hidden" />
-          </div>
-
-          <button id="clearAllDataBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-400/25 text-xs text-red-300 transition">Clear All Data</button>
+        <div class="hidden">
+          <span id="cloudSyncBadge"></span>
+          <div id="cloudSyncStatusTitle"></div>
+          <div id="cloudSyncLastSaved"></div>
+          <input id="syncKeyInput" type="text" />
+          <button id="copySyncKeyBtn" type="button"></button>
+          <button id="syncNowBtn" type="button"></button>
+          <button id="pullCloudBtn" type="button"></button>
+          <input id="cloudEndpointInput" type="url" />
         </div>
+
+        <button id="clearAllDataBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-400/25 text-xs text-red-300 transition">Clear All Data</button>
 
         <button id="saveSettingsBtn" type="button" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-[#09090B] text-sm font-medium transition">Save Profile</button>
       </div>
@@ -1755,7 +1698,7 @@
         updateSyncStatusUI('idle');
         if (state.cloud.endpoint && state.cloud.endpoint.startsWith('https://') && getAccountSyncId()) {
           clearTimeout(cloudSyncTimer);
-          cloudSyncTimer = setTimeout(() => { pushToCloud(false); }, 900);
+          cloudSyncTimer = setTimeout(() => { publishHandleCard(true); }, 1200);
         }
       }
 
@@ -4097,65 +4040,38 @@
         });
       });
 
-      // GOOGLE & APPLE ID LOGIN
-      function openAuthModal(provider) {
+      // MINIMAL PROFILE NAME & @USERNAME (NO LOGIN, NO EMAIL)
+      function openAuthModal() {
         closeModal('settingsModal');
-        if (provider) {
-          selectAuthProvider(provider);
-        } else {
-          document.getElementById('authProviderStep').classList.remove('hidden');
-          document.getElementById('authDetailsForm').classList.add('hidden');
-        }
+        document.getElementById('authDetailsForm').classList.remove('hidden');
+        const curName = state.user.name === 'Guest Profile' ? '' : state.user.name;
+        const curHandle = (!state.user.handle || state.user.handle === '@guest') ? '' : state.user.handle;
+        document.getElementById('authNameInput').value = curName;
+        document.getElementById('authEmailInput').placeholder = '@username';
+        document.getElementById('authEmailInput').value = curHandle;
         openModal('authModal');
       }
 
-      function selectAuthProvider(provider) {
-        pendingAuthProvider = provider;
-        document.getElementById('authProviderStep').classList.add('hidden');
-        document.getElementById('authDetailsForm').classList.remove('hidden');
-        document.getElementById('authProviderBadge').textContent = provider === 'apple'
-          ? 'Continue with Apple ID'
-          : 'Continue with Google';
-        document.getElementById('authEmailInput').placeholder = provider === 'apple'
-          ? 'you@icloud.com'
-          : 'you@gmail.com';
-        const curName = state.user.name === 'Guest Profile' ? '' : state.user.name;
-        document.getElementById('authNameInput').value = curName;
-        document.getElementById('authEmailInput').value = state.user.email || '';
-      }
-
-      document.getElementById('desktopSignInBanner').addEventListener('click', () => openAuthModal(null));
+      document.getElementById('desktopSignInBanner').addEventListener('click', () => openAuthModal());
       const mobSignInEl = document.getElementById('mobileSignInBtn');
-      if (mobSignInEl) mobSignInEl.addEventListener('click', () => openAuthModal(null));
-      document.getElementById('continueGoogleBtn').addEventListener('click', () => selectAuthProvider('google'));
-      document.getElementById('continueAppleBtn').addEventListener('click', () => selectAuthProvider('apple'));
-      document.getElementById('settingsGoogleBtn').addEventListener('click', () => openAuthModal('google'));
-      document.getElementById('settingsAppleBtn').addEventListener('click', () => openAuthModal('apple'));
-
-      document.getElementById('authBackBtn').addEventListener('click', () => {
-        document.getElementById('authProviderStep').classList.remove('hidden');
-        document.getElementById('authDetailsForm').classList.add('hidden');
-      });
+      if (mobSignInEl) mobSignInEl.addEventListener('click', () => openAuthModal());
 
       document.getElementById('authDetailsForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('authNameInput').value.trim();
-        const email = document.getElementById('authEmailInput').value.trim();
-        if (!name || !email) return;
+        const rawHandle = document.getElementById('authEmailInput').value.trim();
+        if (!name || !rawHandle) return;
+        const cleanSlug = rawHandle.replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 24) || 'user';
 
         state.user.name = name;
-        state.user.email = email;
-        state.user.provider = pendingAuthProvider || 'kairo';
-        ensureSyncKey();
-        setTimeout(() => pushToCloud(false), 300);
-        if (!state.user.handle || state.user.handle === '@guest') {
-          const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16) || 'student';
-          state.user.handle = `@${slug}`;
-        }
+        state.user.handle = `@${cleanSlug}`;
+        state.user.email = '';
+        state.user.provider = '';
         saveState();
+        publishHandleCard(true);
         renderAll();
         closeModal('authModal');
-        showToast(`Signed in with ${pendingAuthProvider === 'apple' ? 'Apple ID' : 'Google'} as ${name}`);
+        showToast(`Profile saved as ${name} (@${cleanSlug})`);
       });
 
       document.getElementById('signOutBtn').addEventListener('click', () => {
@@ -4571,244 +4487,170 @@
       renderAll();
       updateTimerUI();
       updateSyncStatusUI('idle');
-      pullFromCloud();
+      publishHandleCard(true);
       requestAnimationFrame(() => requestAnimationFrame(dismissKairoSplash));
       setTimeout(dismissKairoSplash, 1400);
       const refreshIcons = () => { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); };
       window.addEventListener('DOMContentLoaded', refreshIcons);
       window.addEventListener('load', refreshIcons);
 
-      // --- v10 EASY ACCOUNT, LIVE PHONE<->PC SYNC & 1-TAP ADD FRIENDS ---
-      (function initEasyAuthSyncAndFriends() {
-        const tabNew = document.getElementById('authTabNewBtn');
-        const tabLink = document.getElementById('authTabLinkBtn');
-        const detailsForm = document.getElementById('authDetailsForm');
-        const linkStep = document.getElementById('authLinkDeviceStep');
+      // --- MINIMAL @USERNAME PROFILE & ADD FRIEND (NO LOGIN, NO SYNC CLUTTER) ---
+      function getCleanHandle() {
+        const raw = (state.user && state.user.handle) ? state.user.handle : '@guest';
+        const clean = raw.replace(/^@+/, '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+        return clean || 'guest';
+      }
 
-        function setAuthTab(mode) {
-          if (!detailsForm || !linkStep) return;
-          if (mode === 'link') {
-            detailsForm.classList.add('hidden');
-            linkStep.classList.remove('hidden');
-            if (tabLink) tabLink.className = 'py-2 rounded-full text-xs font-bold bg-white text-[#09090B]';
-            if (tabNew) tabNew.className = 'py-2 rounded-full text-xs font-semibold text-[#8E8E98]';
-          } else {
-            linkStep.classList.add('hidden');
-            detailsForm.classList.remove('hidden');
-            if (tabNew) tabNew.className = 'py-2 rounded-full text-xs font-bold bg-white text-[#09090B]';
-            if (tabLink) tabLink.className = 'py-2 rounded-full text-xs font-semibold text-[#8E8E98]';
-          }
-        }
-
-        if (tabNew) tabNew.addEventListener('click', () => setAuthTab('account'));
-        if (tabLink) tabLink.addEventListener('click', () => setAuthTab('link'));
-
-        const settingsLinkBtn = document.getElementById('settingsAppleBtn');
-        if (settingsLinkBtn) {
-          settingsLinkBtn.addEventListener('click', () => {
-            setTimeout(() => setAuthTab('link'), 20);
+      async function publishHandleCard(silent = true) {
+        try {
+          const slug = getCleanHandle();
+          if (!slug || slug === 'guest') return;
+          const payload = {
+            type: 'kairo-handle-v1',
+            name: state.user.name || slug,
+            handle: '@' + slug,
+            logs: state.logs || {},
+            updatedAt: Date.now()
+          };
+          await fetch(`${KAIRO_RELAY_BASE}/kairo-u-${slug}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(payload)
           });
-        }
-        const settingsSignBtn = document.getElementById('settingsGoogleBtn');
-        if (settingsSignBtn) {
-          settingsSignBtn.addEventListener('click', () => {
-            setTimeout(() => setAuthTab('account'), 20);
-          });
-        }
+        } catch (_) {}
+      }
 
-        const linkPullBtn = document.getElementById('authLinkPullBtn');
-        if (linkPullBtn) {
-          linkPullBtn.addEventListener('click', async () => {
-            const keyVal = (document.getElementById('authSyncKeyInput').value || '').trim().toUpperCase();
-            if (!keyVal) { showToast('Paste your Sync Key first', 'red'); return; }
-            linkPullBtn.textContent = 'Connecting...';
-            const ok = await pullFromCloud(keyVal, true);
-            linkPullBtn.textContent = 'Connect & Sync Account';
-            if (ok) closeModal('authModal');
-          });
-        }
-
-        // Settings Sync Key Copy & Pull
-        const copySyncBtn = document.getElementById('copySyncKeyBtn');
-        if (copySyncBtn) {
-          copySyncBtn.addEventListener('click', async () => {
-            const key = (document.getElementById('syncKeyInput').value || ensureSyncKey()).trim().toUpperCase();
-            state.cloud.syncKey = key;
-            store.set(STORAGE_KEY, JSON.stringify(state));
-            try { await navigator.clipboard.writeText(key); } catch (_) {}
-            showToast(`Copied Sync Key: ${key}`);
-          });
-        }
-
-        const pullBtn = document.getElementById('pullCloudBtn');
-        if (pullBtn) {
-          pullBtn.addEventListener('click', async () => {
-            const keyVal = (document.getElementById('syncKeyInput').value || ensureSyncKey()).trim().toUpperCase();
-            state.cloud.syncKey = keyVal;
-            store.set(STORAGE_KEY, JSON.stringify(state));
-            pullBtn.textContent = 'Pulling...';
-            await pullFromCloud(keyVal, true);
-            pullBtn.textContent = 'Pull from Cloud';
-          });
-        }
-
-        const syncNow = document.getElementById('syncNowBtn');
-        if (syncNow) {
-          syncNow.addEventListener('click', () => {
-            const keyInput = document.getElementById('syncKeyInput');
-            if (keyInput && keyInput.value.trim()) {
-              state.cloud.syncKey = keyInput.value.trim().toUpperCase();
-              store.set(STORAGE_KEY, JSON.stringify(state));
-            }
-          });
-        }
-
-        // Easy Add Friends: Update Your Friend Code display whenever modal opens
+      (function initMinimalProfileAndFriends() {
+        // Show @username in Add Friend modal
         const openAddBtn = document.getElementById('openAddFriendBtn');
         if (openAddBtn) {
           openAddBtn.addEventListener('click', () => {
-            const code = getFriendCode();
+            const handle = '@' + getCleanHandle();
             const codeEl = document.getElementById('myFriendCodeDisplay');
-            if (codeEl) codeEl.textContent = code;
+            if (codeEl) codeEl.textContent = handle;
             const inp = document.getElementById('quickAddFriendInput');
             if (inp) inp.value = '';
-            publishFriendCard(true);
+            publishHandleCard(true);
           });
         }
 
         const copyCodeBtn = document.getElementById('copyMyFriendCodeBtn');
         if (copyCodeBtn) {
           copyCodeBtn.addEventListener('click', async () => {
-            const code = getFriendCode();
-            publishFriendCard(true);
-            try { await navigator.clipboard.writeText(code); } catch (_) {}
-            showToast(`Copied Friend Code: ${code}`);
+            const handle = '@' + getCleanHandle();
+            try { await navigator.clipboard.writeText(handle); } catch (_) {}
+            showToast(`Copied ${handle}`);
           });
         }
 
         const shareCodeBtn = document.getElementById('shareMyFriendCodeBtn');
         if (shareCodeBtn) {
           shareCodeBtn.addEventListener('click', async () => {
-            const code = getFriendCode();
-            publishFriendCard(true);
-            const msg = `Add me on Kairo Tracker! My Friend Code: ${code}`;
+            const handle = '@' + getCleanHandle();
+            const shareText = `Add me on Kairo Tracker! My username is ${handle}`;
             if (navigator.share) {
-              try { await navigator.share({ title: 'Kairo Tracker Friend Code', text: msg }); return; } catch (_) {}
+              try {
+                await navigator.share({ title: 'Kairo Tracker', text: shareText });
+                return;
+              } catch (_) {}
             }
-            try { await navigator.clipboard.writeText(msg); } catch (_) {}
-            showToast('Friend invite copied to clipboard');
+            try { await navigator.clipboard.writeText(shareText); } catch (_) {}
+            showToast(`Copied invite for ${handle}`);
           });
         }
 
-        // 1-Tap Add Friend by Kairo Friend Code OR live GitHub username OR Invite Link
+        // 1-Tap Add Friend by @username (checks Kairo handle -> GitHub live graph -> clean instant add)
         const quickAddBtn = document.getElementById('quickAddFriendBtn');
-        if (quickAddBtn) {
-          quickAddBtn.addEventListener('click', async () => {
-            const raw = (document.getElementById('quickAddFriendInput').value || '').trim();
-            if (!raw) { showToast('Enter a Friend Code or GitHub username', 'red'); return; }
+        const quickAddInp = document.getElementById('quickAddFriendInput');
 
-            // Case 1: Pasted #invite= link
-            if (raw.includes('#invite=')) {
-              const decoded = extractInvitePayload(raw);
-              if (decoded && decoded.name) {
-                addMatchedUserToFriends({
-                  id: `f_${Date.now()}`,
-                  name: decoded.name,
-                  handle: decoded.handle || `@${decoded.name.toLowerCase().replace(/\s+/g, '')}`,
-                  logs: decoded.logs || {}
-                });
-                closeModal('addFriendModal');
-                return;
-              }
-            }
+        async function handleQuickAddFriend() {
+          const raw = (quickAddInp ? quickAddInp.value : '').trim();
+          if (!raw) { showToast("Enter a friend's @username", "red"); return; }
+          const slug = raw.replace(/^@+/, '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+          if (!slug) { showToast('Enter a valid username', 'red'); return; }
 
-            // Case 2: Kairo Friend Code (KAIRO-...)
-            if (raw.toUpperCase().startsWith('KAIRO-')) {
-              quickAddBtn.textContent = '...';
-              try {
-                const res = await fetch(`${KAIRO_RELAY_BASE}/${friendTopicForCode(raw)}/json?poll=1&since=all`);
-                const txt = await res.text();
-                const lines = txt.trim().split('\n').filter(Boolean);
+          if (quickAddBtn) quickAddBtn.textContent = 'Adding...';
+          try {
+            // 1. Check if this @username has a live Kairo card
+            try {
+              const res = await fetch(`${KAIRO_RELAY_BASE}/kairo-u-${slug}/json?poll=1&since=all`);
+              if (res.ok) {
+                const text = await res.text();
                 let found = null;
-                for (const line of lines) {
+                for (const line of text.trim().split('\n').filter(Boolean)) {
                   try {
                     const env = JSON.parse(line);
                     if (env && env.event === 'message' && env.message) {
                       const p = JSON.parse(env.message);
-                      if (p && p.name) found = p;
+                      if (p && p.type === 'kairo-handle-v1') found = p;
                     }
                   } catch (_) {}
                 }
                 if (found) {
                   addMatchedUserToFriends({
-                    id: `f_${Date.now()}`,
-                    name: found.name,
-                    handle: found.handle || '@friend',
+                    id: `f_${slug}_${Date.now()}`,
+                    name: found.name || slug,
+                    handle: found.handle || ('@' + slug),
                     logs: found.logs || {}
                   });
                   closeModal('addFriendModal');
-                } else {
-                  showToast('Friend code not synced yet — ask them to tap Share or Copy once', 'red');
+                  showToast(`Added ${found.handle || '@' + slug}`);
+                  return;
                 }
-              } catch (_) {
-                showToast('Could not fetch friend code — check internet', 'red');
-              } finally {
-                quickAddBtn.textContent = 'Add';
               }
-              return;
-            }
+            } catch (_) {}
 
-            // Case 3: Live GitHub username — fetches REAL profile & recent coding activity!
-            const ghHandle = raw.replace(/^@/, '').trim();
-            quickAddBtn.textContent = '...';
+            // 2. Otherwise try live GitHub activity for this handle
             try {
-              const [uRes, eRes] = await Promise.all([
-                fetch(`https://api.github.com/users/${encodeURIComponent(ghHandle)}`),
-                fetch(`https://api.github.com/users/${encodeURIComponent(ghHandle)}/events/public?per_page=100`)
+              const [uRes, evRes] = await Promise.all([
+                fetch(`https://api.github.com/users/${encodeURIComponent(slug)}`),
+                fetch(`https://api.github.com/users/${encodeURIComponent(slug)}/events/public?per_page=100`)
               ]);
-              if (!uRes.ok) throw new Error('GitHub user not found');
-              const u = await uRes.json();
-              const events = eRes.ok ? await eRes.json() : [];
-              const ghLogs = {};
-              if (Array.isArray(events)) {
-                for (const ev of events) {
-                  const day = String(ev.created_at || '').slice(0, 10);
-                  if (!day) continue;
-                  const weight = ev.type === 'PushEvent' ? Math.max(1, (ev.payload && ev.payload.size) || 1) * 0.5 : 0.4;
-                  ghLogs[day] = Math.round(((ghLogs[day] || 0) + weight) * 10) / 10;
+              if (uRes.ok) {
+                const u = await uRes.json();
+                const ghLogs = {};
+                if (evRes.ok) {
+                  const evs = await evRes.json();
+                  for (const ev of (Array.isArray(evs) ? evs : [])) {
+                    const day = String(ev.created_at || '').slice(0, 10);
+                    if (!day) continue;
+                    const weight = ev.type === 'PushEvent' ? Math.max(1, (ev.payload && ev.payload.size) || 1) * 0.5 : 0.4;
+                    ghLogs[day] = Math.round(((ghLogs[day] || 0) + weight) * 10) / 10;
+                  }
                 }
+                addMatchedUserToFriends({
+                  id: `f_gh_${slug}_${Date.now()}`,
+                  name: u.name || u.login || slug,
+                  handle: '@' + (u.login || slug),
+                  logs: ghLogs
+                });
+                closeModal('addFriendModal');
+                showToast(`Added @${u.login || slug}`);
+                return;
               }
-              addMatchedUserToFriends({
-                id: `f_gh_${Date.now()}`,
-                name: u.name || u.login || ghHandle,
-                handle: `@${u.login || ghHandle}`,
-                logs: ghLogs
-              });
-              closeModal('addFriendModal');
-              showToast(`Added @${u.login || ghHandle} with live GitHub activity!`);
-            } catch (_) {
-              showToast(`Couldn't find GitHub user "${ghHandle}" — try "Add Buddy" below`, 'red');
-            } finally {
-              quickAddBtn.textContent = 'Add';
-            }
-          });
-        }
+            } catch (_) {}
 
-        // Quick Local Study Buddy (instant 1-tap add)
-        const buddyBtn = document.getElementById('quickBuddyAddBtn');
-        if (buddyBtn) {
-          buddyBtn.addEventListener('click', () => {
-            const name = (document.getElementById('quickBuddyNameInput').value || '').trim();
-            if (!name) { showToast('Enter your friend\'s name', 'red'); return; }
-            const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'buddy';
+            // 3. Always add cleanly by @username so it never fails
             addMatchedUserToFriends({
-              id: `f_${Date.now()}`,
-              name,
-              handle: `@${slug}`,
+              id: `f_${slug}_${Date.now()}`,
+              name: slug,
+              handle: '@' + slug,
               logs: {}
             });
-            document.getElementById('quickBuddyNameInput').value = '';
             closeModal('addFriendModal');
+            showToast(`Added @${slug}`);
+          } finally {
+            if (quickAddBtn) quickAddBtn.textContent = 'Add';
+          }
+        }
+
+        if (quickAddBtn) quickAddBtn.addEventListener('click', handleQuickAddFriend);
+        if (quickAddInp) {
+          quickAddInp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleQuickAddFriend();
+            }
           });
         }
       })();
