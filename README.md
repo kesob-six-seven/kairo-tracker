@@ -1,4 +1,4 @@
-﻿# Kairo Tracker
+# Kairo Tracker
 
 Minimalist study consistency tracker for Web, PWA, and Android.
 

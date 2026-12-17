@@ -243,34 +243,103 @@
       transform: translateX(20px);
     }
 
-    /* Signature Purple Contribution Cells (Vibrant OLED, zero dulling border) */
+    /* Signature Purple Contribution Cells (Full-Width Responsive Matte-OLED Tiles) */
+    .gh-wrap {
+      width: 100%;
+      min-width: 740px;
+    }
+    .gh-wrap-compact {
+      width: 100%;
+      min-width: 640px;
+    }
+    .gh-months-grid {
+      display: grid;
+      grid-template-columns: repeat(52, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 6px;
+      font-size: 10.5px;
+      font-family: 'KairoMono', monospace;
+      color: rgba(244, 244, 246, 0.42);
+      user-select: none;
+    }
+    .gh-body-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+    .gh-days-col {
+      display: grid;
+      grid-template-rows: repeat(7, 1fr);
+      gap: 4px;
+      width: 24px;
+      flex-shrink: 0;
+      font-size: 10px;
+      font-family: 'KairoMono', monospace;
+      color: rgba(244, 244, 246, 0.36);
+      user-select: none;
+      align-items: center;
+    }
+    .gh-weeks-grid {
+      display: grid;
+      grid-template-columns: repeat(52, minmax(0, 1fr));
+      gap: 4px;
+      flex: 1;
+      width: 100%;
+    }
+    .gh-week-col {
+      display: grid;
+      grid-template-rows: repeat(7, 1fr);
+      gap: 4px;
+    }
     .gh-cell {
-      width: 10.5px;
-      height: 10.5px;
-      border-radius: 3px;
-      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-width: 11px;
+      min-height: 11px;
+      border-radius: 3.5px;
+      transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 130ms ease;
       cursor: pointer;
       border: none;
+      display: block;
     }
 
     .gh-cell:hover {
-      transform: scale(1.24);
+      transform: scale(1.22);
       outline: 1.5px solid rgba(255, 255, 255, 0.92);
       z-index: 5;
     }
 
+    .gh-cell-today {
+      box-shadow: 0 0 0 1.5px #C4B5FD !important;
+      z-index: 2;
+    }
+
     .gh-cell-mini {
-      width: 8.5px;
-      height: 8.5px;
+      width: 9px;
+      height: 9px;
       border-radius: 2.5px;
     }
 
-    .lvl-0 { background-color: var(--p0); }
-    .lvl-1 { background-color: var(--p1); }
-    .lvl-2 { background-color: var(--p2); }
-    .lvl-3 { background-color: var(--p3); }
+    .lvl-0 {
+      background-color: #1D1D24;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+    }
+    .lvl-1 {
+      background-color: var(--p1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .lvl-2 {
+      background-color: var(--p2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .lvl-3 {
+      background-color: var(--p3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
     .lvl-4 {
       background-color: var(--p4);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
     .graph-scroll {
@@ -496,7 +565,7 @@
 
         <button id="desktopSignInBanner" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-xs font-medium text-white/90 transition">
           <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-          <span>Sign in with Google / Apple</span>
+          <span>Account & Cloud Sync</span>
         </button>
 
         <button id="desktopSettingsBtn" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium">
@@ -605,7 +674,7 @@
             </div>
 
             <div id="primaryGraphScroll" class="graph-scroll pb-1">
-              <div id="primaryGraphContainer" class="inline-block min-w-max"></div>
+              <div id="primaryGraphContainer" class="block w-full"></div>
             </div>
 
             <div id="overviewFriendGraphWrap" class="hidden pt-3 border-t border-white/[0.06] space-y-1.5">
@@ -617,7 +686,7 @@
                 <span id="compareGraphActiveDays" class="font-mono text-white/40">0 active days</span>
               </div>
               <div id="compareGraphScroll" class="graph-scroll pb-1">
-                <div id="compareGraphContainer" class="inline-block min-w-max"></div>
+                <div id="compareGraphContainer" class="block w-full"></div>
               </div>
             </div>
 
@@ -812,7 +881,7 @@
                 <span id="h2hYouTotal" class="text-xs font-mono font-bold text-[#C4B5FD] tabular shrink-0">0.0h/wk · 0d</span>
               </div>
               <div id="h2hYouScroll" class="graph-scroll pb-1">
-                <div id="h2hYouGraph" class="inline-block min-w-max"></div>
+                <div id="h2hYouGraph" class="block w-full"></div>
               </div>
             </div>
 
@@ -828,7 +897,7 @@
                 <span id="h2hFriendTotal" class="text-xs font-mono font-bold text-[#A1A1AA] tabular shrink-0">0.0h/wk · 0d</span>
               </div>
               <div id="h2hFriendScroll" class="graph-scroll pb-1">
-                <div id="h2hFriendGraph" class="inline-block min-w-max"></div>
+                <div id="h2hFriendGraph" class="block w-full"></div>
               </div>
             </div>
 
@@ -1535,8 +1604,16 @@
           for (const line of lines) {
             try {
               const env = JSON.parse(line);
-              if (env && env.event === 'message' && env.message) {
-                const parsed = JSON.parse(env.message);
+              if (!env || env.event !== 'message') continue;
+              let rawText = env.message || '';
+              if (env.attachment && env.attachment.url) {
+                try {
+                  const attRes = await fetch(env.attachment.url);
+                  if (attRes.ok) rawText = await attRes.text();
+                } catch (_) {}
+              }
+              if (rawText && rawText.trim().startsWith('{')) {
+                const parsed = JSON.parse(rawText);
                 if (parsed && parsed.data && parsed.data.logs) {
                   latest = parsed.data;
                 }
@@ -2000,33 +2077,27 @@
             const countsByDay = {};
             let fetchedOk = false;
 
-            // Primary: fast LeetCode stats API with full submissionCalendar
-            try {
-              const stats = await fetchJsonWithTimeout(`https://leetcode-stats-api.herokuapp.com/${encodeURIComponent(handle)}`, 12000);
-              if (stats && stats.status === 'success' && stats.submissionCalendar && typeof stats.submissionCalendar === 'object') {
-                fetchedOk = true;
-                Object.entries(stats.submissionCalendar).forEach(([ts, cnt]) => {
-                  const key = toDateKey(new Date(Number(ts) * 1000));
-                  countsByDay[key] = (countsByDay[key] || 0) + (Number(cnt) || 0);
-                });
-              }
-            } catch (_) {}
-
-            // Fallback: alfa-leetcode-api calendar or acSubmission
-            if (!fetchedOk) {
+            const lcEndpoints = [
+              `https://leetcode-stats.tashif.codes/${encodeURIComponent(handle)}`,
+              `https://leetcode-api-pied.vercel.app/user/${encodeURIComponent(handle)}/calendar`,
+              `https://leetcode-api-faisalshohag.vercel.app/${encodeURIComponent(handle)}`
+            ];
+            for (const url of lcEndpoints) {
+              if (fetchedOk) break;
               try {
-                const alt = await fetchJsonWithTimeout(`https://alfa-leetcode-api.onrender.com/${encodeURIComponent(handle)}/acSubmission?limit=20`, 12000);
-                if (alt && Array.isArray(alt.submission)) {
+                const data = await fetchJsonWithTimeout(url, 10000);
+                let cal = data && data.submissionCalendar;
+                if (typeof cal === 'string') {
+                  try { cal = JSON.parse(cal); } catch (_) { cal = null; }
+                }
+                if (cal && typeof cal === 'object') {
                   fetchedOk = true;
-                  const byDaySet = {};
-                  alt.submission.forEach((sub) => {
-                    if (sub && sub.timestamp && sub.titleSlug) {
-                      const key = toDateKey(new Date(Number(sub.timestamp) * 1000));
-                      if (!byDaySet[key]) byDaySet[key] = new Set();
-                      byDaySet[key].add(sub.titleSlug);
-                    }
+                  Object.entries(cal).forEach(([ts, cnt]) => {
+                    const key = toDateKey(new Date(Number(ts) * 1000));
+                    countsByDay[key] = (countsByDay[key] || 0) + (Number(cnt) || 0);
                   });
-                  Object.entries(byDaySet).forEach(([k, s]) => { countsByDay[k] = s.size; });
+                } else if (data && (data.status === 'success' || typeof data.totalSolved === 'number')) {
+                  fetchedOk = true;
                 }
               } catch (_) {}
             }
@@ -2122,7 +2193,7 @@
       }
 
       async function syncAllConnectedPlugins() {
-        const active = PLUGIN_CATALOG.filter((p) => state.plugins[p.id] && state.plugins[p.id].enabled && state.plugins[p.id].handle);
+        const active = PLUGIN_CATALOG.filter((p) => state.plugins[p.id] && state.plugins[p.id].handle && state.plugins[p.id].handle.trim());
         if (active.length === 0) {
           showToast('Connect at least one plugin with a username first');
           return;
@@ -2359,11 +2430,12 @@
         startDate.setDate(endDate.getDate() - totalDays + 1);
 
         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const compact = options.compact === true;
+        const gridStyle = `grid-template-columns: repeat(${weeksCount}, minmax(0, 1fr));`;
 
-        const compact = options.compact !== false;
         let monthLabelsHtml = '';
         if (!compact) {
-          monthLabelsHtml = '<div class="flex gap-[3px] pl-7 mb-1.5 text-[10px] font-mono text-white/45">';
+          monthLabelsHtml = `<div class="gh-months-grid" style="${gridStyle} padding-left: 32px;">`;
           let lastMonth = -1;
           for (let w = 0; w < weeksCount; w++) {
             const colDate = new Date(startDate);
@@ -2371,31 +2443,33 @@
             const m = colDate.getMonth();
             let label = '';
             if (m !== lastMonth) {
-              label = monthNames[m];
+              // Avoid cramped duplicate label on the very first partial column
+              if (w > 0 || colDate.getDate() <= 14) label = monthNames[m];
               lastMonth = m;
             }
-            monthLabelsHtml += `<div class="w-[12px] overflow-visible whitespace-nowrap">${label}</div>`;
+            monthLabelsHtml += `<div class="overflow-visible whitespace-nowrap leading-none">${label}</div>`;
           }
           monthLabelsHtml += '</div>';
         }
 
-        let bodyHtml = '<div class="flex items-start gap-1.5">';
+        let bodyHtml = '<div class="gh-body-row">';
         if (!compact) {
           bodyHtml += `
-            <div class="flex flex-col gap-[3px] w-5 text-[10px] font-mono text-white/35 select-none pt-[1px]">
-              <div class="h-[12px]"></div>
-              <div class="h-[12px] leading-[12px]">Mon</div>
-              <div class="h-[12px]"></div>
-              <div class="h-[12px] leading-[12px]">Wed</div>
-              <div class="h-[12px]"></div>
-              <div class="h-[12px] leading-[12px]">Fri</div>
-              <div class="h-[12px]"></div>
+            <div class="gh-days-col">
+              <div></div>
+              <div>Mon</div>
+              <div></div>
+              <div>Wed</div>
+              <div></div>
+              <div>Fri</div>
+              <div></div>
             </div>
           `;
         }
-        bodyHtml += '<div class="flex gap-[3px]">';
+        bodyHtml += `<div class="gh-weeks-grid" style="${gridStyle}">`;
+        const todayKey = getTodayKey();
         for (let w = 0; w < weeksCount; w++) {
-          bodyHtml += '<div class="flex flex-col gap-[3px]">';
+          bodyHtml += '<div class="gh-week-col">';
           for (let dow = 0; dow < 7; dow++) {
             const cellDate = new Date(startDate);
             cellDate.setDate(startDate.getDate() + w * 7 + dow);
@@ -2403,15 +2477,16 @@
             const key = toDateKey(cellDate);
             const hrs = isFuture ? 0 : Number(logs[key] || 0);
             const lvl = isFuture ? 0 : getLevel(hrs, state.user.dailyGoal);
-            const opacityCls = isFuture ? 'opacity-20 pointer-events-none' : '';
-            const todayRing = key === getTodayKey() ? 'ring-1 ring-white/80' : '';
+            const opacityCls = isFuture ? 'opacity-25 pointer-events-none' : '';
+            const todayRing = key === todayKey ? 'gh-cell-today' : '';
             bodyHtml += `<button type="button" data-cell-date="${key}" data-cell-hours="${hrs}" data-cell-owner="${escapeHtml(ownerName)}" data-editable="${editable ? '1' : '0'}" class="gh-cell lvl-${lvl} ${opacityCls} ${todayRing}" aria-label="${key}: ${hrs} hours"></button>`;
           }
           bodyHtml += '</div>';
         }
         bodyHtml += '</div></div>';
 
-        containerEl.innerHTML = monthLabelsHtml + bodyHtml;
+        const wrapCls = compact ? 'gh-wrap-compact' : 'gh-wrap';
+        containerEl.innerHTML = `<div class="${wrapCls}">${monthLabelsHtml}${bodyHtml}</div>`;
       }
 
       function renderMiniGraphHtml(logs) {
@@ -4502,8 +4577,7 @@
       const refreshIcons = () => { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); };
       window.addEventListener('DOMContentLoaded', refreshIcons);
       window.addEventListener('load', refreshIcons);
-    })();
-  
+
       // --- v10 EASY ACCOUNT, LIVE PHONE<->PC SYNC & 1-TAP ADD FRIENDS ---
       (function initEasyAuthSyncAndFriends() {
         const tabNew = document.getElementById('authTabNewBtn');
@@ -4739,6 +4813,7 @@
         }
       })();
 
+    })();
     </script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
