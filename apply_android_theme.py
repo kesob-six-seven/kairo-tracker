@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import json
 import re
+import shutil
 from pathlib import Path
 
 # 1. Apply dark OLED window & system bar theme
@@ -34,3 +35,55 @@ if pkg_path.exists() and gradle_path.exists():
     g = re.sub(r'versionName\s+"[^"]*"', f'versionName "{version_name}"', g, count=1)
     gradle_path.write_text(g, encoding="utf-8")
     print(f"Set Android versionName={version_name}, versionCode={version_code}")
+
+# 3. Install native FocusTimerService & FocusNotificationPlugin for lock-screen + normal notifications
+java_dir = Path("android/app/src/main/java/com/kairo/studytracker")
+native_dir = Path("android-native")
+if java_dir.exists() and native_dir.exists():
+    for java_file in native_dir.glob("*.java"):
+        shutil.copy2(java_file, java_dir / java_file.name)
+
+    main_act = java_dir / "MainActivity.java"
+    main_act.write_text(
+        "package com.kairo.studytracker;\n\n"
+        "import android.os.Bundle;\n"
+        "import com.getcapacitor.BridgeActivity;\n\n"
+        "public class MainActivity extends BridgeActivity {\n"
+        "    @Override\n"
+        "    public void onCreate(Bundle savedInstanceState) {\n"
+        "        registerPlugin(FocusNotificationPlugin.class);\n"
+        "        super.onCreate(savedInstanceState);\n"
+        "    }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+
+# 4. Declare Foreground Service & Notification permissions in AndroidManifest.xml
+manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+if manifest_path.exists():
+    m = manifest_path.read_text(encoding="utf-8")
+    perms = [
+        '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+        '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+        '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />',
+        '<uses-permission android:name="android.permission.WAKE_LOCK" />',
+    ]
+    for perm in perms:
+        if perm not in m:
+            m = m.replace("<application", f"    {perm}\n\n    <application", 1)
+
+    if "FocusTimerService" not in m:
+        service_xml = (
+            '        <service\n'
+            '            android:name=".FocusTimerService"\n'
+            '            android:exported="false"\n'
+            '            android:foregroundServiceType="specialUse">\n'
+            '            <property\n'
+            '                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"\n'
+            '                android:value="Active study focus timer live notification" />\n'
+            '        </service>\n'
+            '    </application>'
+        )
+        m = m.replace("</application>", service_xml, 1)
+    manifest_path.write_text(m, encoding="utf-8")
+    print("Configured AndroidManifest.xml with FocusTimerService & notification permissions")

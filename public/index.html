@@ -1076,6 +1076,27 @@
   </div>
 
   <!-- MODAL: PROFILE & SETTINGS (CLEAN, ZERO SUBJECT CLUTTER) -->
+  <div id="timerSwitchModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-3xl bg-[#131316] border border-white/[0.1] p-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h3 id="timerSwitchTitle" class="text-base font-bold text-[#F4F4F6]">Active Focus Session</h3>
+          <p id="timerSwitchDesc" class="text-xs text-[#8E8E98] mt-1 leading-relaxed">Switching will end your current timer.</p>
+        </div>
+        <button id="timerSwitchCloseX" type="button" class="w-8 h-8 rounded-full bg-[#1B1B20] border border-white/[0.08] flex items-center justify-center text-[#8E8E98] hover:text-white transition" aria-label="Close">✕</button>
+      </div>
+      <div id="timerSwitchMeta" class="rounded-2xl bg-[#1B1B20] border border-white/[0.06] px-3.5 py-2.5 mb-4 flex items-center justify-between text-xs">
+        <span id="timerSwitchModeLabel" class="font-semibold text-[#F4F4F6]">Pomodoro</span>
+        <span id="timerSwitchElapsedLabel" class="font-mono text-[#C4B5FD]">00:00 elapsed</span>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="timerSwitchSaveBtn" type="button" class="w-full py-2.5 rounded-2xl text-xs font-bold bg-[#8B5CF6] hover:bg-[#7C3AED] text-white transition">Save Session &amp; Switch</button>
+        <button id="timerSwitchDiscardBtn" type="button" class="w-full py-2.5 rounded-2xl text-xs font-semibold bg-[#24161A] hover:bg-[#311A20] border border-rose-500/25 text-rose-300 transition">Discard &amp; Switch</button>
+        <button id="timerSwitchCancelBtn" type="button" class="w-full py-2.5 rounded-2xl text-xs font-semibold bg-[#1B1B20] hover:bg-[#23232A] border border-white/[0.08] text-[#F4F4F6] transition">Keep Running</button>
+      </div>
+    </div>
+  </div>
+
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
     <div class="panel w-full max-w-md p-5 space-y-4 shadow-2xl border-white/[0.12] max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -3296,6 +3317,10 @@
 
         function onStart(e) {
           if (timerState.mode !== 'pomodoro') return;
+          if (timerState.running || timerState.elapsedSeconds > 0) {
+            showToast('Timer active — tap Reset or switch mode to change duration');
+            return;
+          }
           if (e.cancelable) e.preventDefault();
           dragging = true;
           timerState.isDraggingDial = true;
@@ -3488,13 +3513,226 @@
         };
       })();
 
+      // BACKGROUND & LOCK-SCREEN TIMER NOTIFICATION ENGINE (Native Android Foreground Service + Web/PWA Notifications)
+      const TIMER_PERSIST_KEY = 'kairo_active_timer_v1';
+      let activeWakeLock = null;
+      let lastWebNotifMinute = -1;
+
+      function persistTimerState() {
+        try {
+          if (!timerState.running && timerState.elapsedSeconds === 0) {
+            localStorage.removeItem(TIMER_PERSIST_KEY);
+            return;
+          }
+          localStorage.setItem(TIMER_PERSIST_KEY, JSON.stringify({
+            mode: timerState.mode,
+            presetMinutes: timerState.presetMinutes,
+            secondsRemaining: timerState.secondsRemaining,
+            elapsedSeconds: timerState.elapsedSeconds,
+            autoLoggedMinutes: timerState.autoLoggedMinutes,
+            lastTickMs: timerState.lastTickMs || Date.now(),
+            running: timerState.running
+          }));
+        } catch (_) {}
+      }
+
+      const KairoTimerNotify = (() => {
+        function getNativePlugin() {
+          try {
+            return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FocusNotification
+              ? window.Capacitor.Plugins.FocusNotification
+              : null;
+          } catch (_) { return null; }
+        }
+
+        async function requestPermission() {
+          const nativePlugin = getNativePlugin();
+          if (nativePlugin && typeof nativePlugin.requestPermission === 'function') {
+            try { await nativePlugin.requestPermission(); } catch (_) {}
+            return;
+          }
+          try {
+            if ('Notification' in window && Notification.permission === 'default') {
+              await Notification.requestPermission();
+            }
+          } catch (_) {}
+        }
+
+        async function postWebNotification(title, body, opts = {}) {
+          try {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            const payload = {
+              body,
+              tag: opts.tag || 'kairo-focus-live',
+              icon: './icons/icon-192.png',
+              badge: './icons/icon-192.png',
+              silent: opts.silent !== false,
+              renotify: !!opts.renotify,
+              requireInteraction: !!opts.requireInteraction
+            };
+            if ('serviceWorker' in navigator) {
+              const reg = await navigator.serviceWorker.getRegistration();
+              if (reg && typeof reg.showNotification === 'function') {
+                await reg.showNotification(title, payload);
+                return;
+              }
+            }
+            new Notification(title, payload);
+          } catch (_) {}
+        }
+
+        async function clearWebNotification() {
+          try {
+            if ('serviceWorker' in navigator) {
+              const reg = await navigator.serviceWorker.getRegistration();
+              if (reg && typeof reg.getNotifications === 'function') {
+                const list = await reg.getNotifications({ tag: 'kairo-focus-live' });
+                list.forEach((n) => n.close());
+              }
+            }
+          } catch (_) {}
+        }
+
+        async function acquireWakeLock() {
+          try {
+            if ('wakeLock' in navigator && !activeWakeLock) {
+              activeWakeLock = await navigator.wakeLock.request('screen');
+              activeWakeLock.addEventListener('release', () => { activeWakeLock = null; });
+            }
+          } catch (_) {}
+        }
+
+        async function releaseWakeLock() {
+          try {
+            if (activeWakeLock) {
+              await activeWakeLock.release();
+              activeWakeLock = null;
+            }
+          } catch (_) {}
+        }
+
+        function updateMediaSession(isRunning) {
+          try {
+            if (!('mediaSession' in navigator)) return;
+            const displaySec = timerState.mode === 'pomodoro' ? timerState.secondsRemaining : timerState.elapsedSeconds;
+            const modeTitle = timerState.mode === 'pomodoro' ? 'Pomodoro' : 'Stopwatch';
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: `Kairo ${modeTitle} · ${formatClock(displaySec)}`,
+              artist: isRunning ? 'Recording focus in background' : 'Focus paused',
+              album: 'Kairo Tracker'
+            });
+            navigator.mediaSession.playbackState = isRunning ? 'playing' : 'paused';
+          } catch (_) {}
+        }
+
+        return {
+          async start() {
+            await requestPermission();
+            acquireWakeLock();
+            updateMediaSession(true);
+            const noteEl = document.getElementById('focusNoteInput');
+            const note = noteEl ? noteEl.value.trim() : '';
+            const nativePlugin = getNativePlugin();
+            if (nativePlugin && typeof nativePlugin.start === 'function') {
+              try {
+                await nativePlugin.start({
+                  mode: timerState.mode,
+                  remainingMs: timerState.secondsRemaining * 1000,
+                  elapsedMs: timerState.elapsedSeconds * 1000,
+                  note: note || (timerState.mode === 'pomodoro' ? 'Pomodoro focus session' : 'Stopwatch focus session')
+                });
+              } catch (_) {}
+              return;
+            }
+            const displaySec = timerState.mode === 'pomodoro' ? timerState.secondsRemaining : timerState.elapsedSeconds;
+            const modeLabel = timerState.mode === 'pomodoro' ? 'Pomodoro' : 'Stopwatch';
+            lastWebNotifMinute = Math.floor(timerState.elapsedSeconds / 60);
+            postWebNotification(
+              `Kairo ${modeLabel} · ${formatClock(displaySec)}`,
+              note ? `Recording: ${note}` : 'Focus session recording in background',
+              { tag: 'kairo-focus-live', silent: true, requireInteraction: true }
+            );
+          },
+          tick() {
+            if (!timerState.running) return;
+            updateMediaSession(true);
+            const nativePlugin = getNativePlugin();
+            if (nativePlugin) return; // Android chronometer ticks natively on lock screen
+            const curMin = Math.floor(timerState.elapsedSeconds / 60);
+            if (curMin !== lastWebNotifMinute) {
+              lastWebNotifMinute = curMin;
+              const displaySec = timerState.mode === 'pomodoro' ? timerState.secondsRemaining : timerState.elapsedSeconds;
+              const modeLabel = timerState.mode === 'pomodoro' ? 'Pomodoro' : 'Stopwatch';
+              postWebNotification(
+                `Kairo ${modeLabel} · ${formatClock(displaySec)}`,
+                `${curMin}m recorded in background`,
+                { tag: 'kairo-focus-live', silent: true, requireInteraction: true }
+              );
+            }
+          },
+          async pause() {
+            releaseWakeLock();
+            updateMediaSession(false);
+            const nativePlugin = getNativePlugin();
+            const displaySec = timerState.mode === 'pomodoro' ? timerState.secondsRemaining : timerState.elapsedSeconds;
+            if (nativePlugin && typeof nativePlugin.pause === 'function') {
+              try {
+                await nativePlugin.pause({
+                  mode: timerState.mode,
+                  formatted: formatClock(displaySec),
+                  elapsedMins: Math.floor(timerState.elapsedSeconds / 60)
+                });
+              } catch (_) {}
+              return;
+            }
+            const modeLabel = timerState.mode === 'pomodoro' ? 'Pomodoro' : 'Stopwatch';
+            postWebNotification(
+              `Kairo ${modeLabel} Paused · ${formatClock(displaySec)}`,
+              'Tap to resume or finish your session',
+              { tag: 'kairo-focus-live', silent: true, requireInteraction: false }
+            );
+          },
+          async stop() {
+            releaseWakeLock();
+            lastWebNotifMinute = -1;
+            const nativePlugin = getNativePlugin();
+            if (nativePlugin && typeof nativePlugin.stop === 'function') {
+              try { await nativePlugin.stop(); } catch (_) {}
+            }
+            clearWebNotification();
+          },
+          async complete(totalMins) {
+            releaseWakeLock();
+            lastWebNotifMinute = -1;
+            const nativePlugin = getNativePlugin();
+            if (nativePlugin && typeof nativePlugin.complete === 'function') {
+              try {
+                await nativePlugin.complete({
+                  title: 'Focus Session Complete',
+                  body: `Recorded ${totalMins}m to today's Kairo graph.`
+                });
+              } catch (_) {}
+              return;
+            }
+            await clearWebNotification();
+            postWebNotification(
+              'Kairo Focus Complete',
+              `Recorded ${totalMins}m to today's contribution graph.`,
+              { tag: 'kairo-focus-done', silent: false, renotify: true, requireInteraction: false }
+            );
+          }
+        };
+      })();
+
       function toggleTimer() {
         if (timerState.running) {
           KairoSound.pause();
           advanceTimerByWallClock();
           const savedMins = flushAutoFocusMinutes();
           stopTimerInterval();
+          persistTimerState();
           updateTimerUI();
+          KairoTimerNotify.pause();
           if (savedMins > 0) showToast(`Auto-recorded ${savedMins}m from Focus Mode`);
           return;
         }
@@ -3502,23 +3740,42 @@
         stopTimerInterval();
         timerState.running = true;
         timerState.lastTickMs = Date.now();
-        timerState.intervalId = setInterval(advanceTimerByWallClock, 250);
+        timerState.intervalId = setInterval(() => {
+          advanceTimerByWallClock();
+          KairoTimerNotify.tick();
+          persistTimerState();
+        }, 250);
+        persistTimerState();
         updateTimerUI();
         startRingAnimationLoop();
+        KairoTimerNotify.start();
       }
 
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && timerState.running) advanceTimerByWallClock();
+        if (!document.hidden && timerState.running) {
+          advanceTimerByWallClock();
+          persistTimerState();
+        }
       });
 
-      function resetTimer() {
+      function performResetTimer() {
         KairoSound.reset();
         stopTimerInterval();
         timerState.elapsedSeconds = 0;
         timerState.autoLoggedMinutes = 0;
         timerState.lastTickMs = 0;
         timerState.secondsRemaining = timerState.presetMinutes * 60;
+        persistTimerState();
+        KairoTimerNotify.stop();
         updateTimerUI();
+      }
+
+      function resetTimer() {
+        if (timerState.running || timerState.elapsedSeconds > 0) {
+          openTimerSwitchConfirm('Reset Timer', 'Resetting will clear your current session progress.', performResetTimer);
+          return;
+        }
+        performResetTimer();
       }
 
       function finishAndLogTimer(autoCompleted = false) {
@@ -3528,6 +3785,7 @@
         if (timerState.elapsedSeconds < 10 && !autoCompleted) {
           KairoSound.pause();
           showToast('Run Focus Mode for at least 10 seconds to log a session');
+          persistTimerState();
           updateTimerUI();
           return;
         }
@@ -3548,51 +3806,196 @@
         timerState.autoLoggedMinutes = 0;
         timerState.lastTickMs = 0;
         timerState.secondsRemaining = timerState.presetMinutes * 60;
+        persistTimerState();
         saveState();
         renderAll();
         updateTimerUI();
         KairoSound.complete();
+        if (autoCompleted) {
+          KairoTimerNotify.complete(totalMins);
+        } else {
+          KairoTimerNotify.stop();
+        }
         showToast(`Recorded ${totalMins}m (${totalHrs.toFixed(2)}h) to today's graph`);
       }
 
-      document.getElementById('modePomodoroBtn').addEventListener('click', () => {
+      // ASK-FIRST CONFIRMATION BEFORE SWITCHING MODES / PRESETS / RESETTING AN ACTIVE TIMER
+      let pendingTimerSwitchAction = null;
+
+      function openTimerSwitchConfirm(title, desc, actionFn) {
+        if (timerState.running) advanceTimerByWallClock();
+        pendingTimerSwitchAction = actionFn;
+        document.getElementById('timerSwitchTitle').textContent = title;
+        document.getElementById('timerSwitchDesc').textContent = desc;
+        document.getElementById('timerSwitchModeLabel').textContent =
+          timerState.mode === 'pomodoro' ? `Pomodoro (${timerState.presetMinutes}m)` : 'Stopwatch';
+        document.getElementById('timerSwitchElapsedLabel').textContent = `${formatClock(timerState.elapsedSeconds)} elapsed`;
+        const saveBtn = document.getElementById('timerSwitchSaveBtn');
+        saveBtn.classList.toggle('hidden', timerState.elapsedSeconds < 10);
+        openModal('timerSwitchModal');
+      }
+
+      function closeTimerSwitchConfirm() {
+        pendingTimerSwitchAction = null;
+        closeModal('timerSwitchModal');
+      }
+
+      document.getElementById('timerSwitchSaveBtn').addEventListener('click', () => {
+        const fn = pendingTimerSwitchAction;
+        closeTimerSwitchConfirm();
+        if (timerState.elapsedSeconds >= 10) {
+          finishAndLogTimer(false);
+        }
+        if (typeof fn === 'function') fn();
+      });
+
+      document.getElementById('timerSwitchDiscardBtn').addEventListener('click', () => {
+        const fn = pendingTimerSwitchAction;
+        closeTimerSwitchConfirm();
+        if (typeof fn === 'function') fn();
+      });
+
+      document.getElementById('timerSwitchCancelBtn').addEventListener('click', closeTimerSwitchConfirm);
+      document.getElementById('timerSwitchCloseX').addEventListener('click', closeTimerSwitchConfirm);
+      document.getElementById('timerSwitchModal').addEventListener('click', (e) => {
+        if (e.target.id === 'timerSwitchModal') closeTimerSwitchConfirm();
+      });
+
+      function applyModePomodoro() {
         KairoSound.tick();
         stopTimerInterval();
         timerState.mode = 'pomodoro';
         timerState.elapsedSeconds = 0;
+        timerState.autoLoggedMinutes = 0;
+        timerState.lastTickMs = 0;
         timerState.secondsRemaining = timerState.presetMinutes * 60;
         document.getElementById('modePomodoroBtn').className = 'py-2.5 rounded-full text-xs font-bold bg-white text-[#09090B] transition';
         document.getElementById('modeStopwatchBtn').className = 'py-2.5 rounded-full text-xs font-semibold text-[#8E8E98] hover:text-white transition';
         document.getElementById('pomodoroPresets').classList.remove('hidden');
+        persistTimerState();
+        KairoTimerNotify.stop();
         updateTimerUI();
-      });
+      }
 
-      document.getElementById('modeStopwatchBtn').addEventListener('click', () => {
+      function applyModeStopwatch() {
         KairoSound.tick();
         stopTimerInterval();
         timerState.mode = 'stopwatch';
         timerState.elapsedSeconds = 0;
+        timerState.autoLoggedMinutes = 0;
+        timerState.lastTickMs = 0;
         document.getElementById('modeStopwatchBtn').className = 'py-2.5 rounded-full text-xs font-bold bg-white text-[#09090B] transition';
         document.getElementById('modePomodoroBtn').className = 'py-2.5 rounded-full text-xs font-semibold text-[#8E8E98] hover:text-white transition';
         document.getElementById('pomodoroPresets').classList.add('hidden');
+        persistTimerState();
+        KairoTimerNotify.stop();
         updateTimerUI();
+      }
+
+      function applyPresetButton(btn) {
+        KairoSound.tick();
+        stopTimerInterval();
+        timerState.presetMinutes = Number(btn.getAttribute('data-preset'));
+        timerState.elapsedSeconds = 0;
+        timerState.autoLoggedMinutes = 0;
+        timerState.lastTickMs = 0;
+        timerState.secondsRemaining = timerState.presetMinutes * 60;
+        document.querySelectorAll('.preset-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'preset-btn py-2.5 rounded-2xl text-xs font-bold bg-[#1D1D24] border border-[#C4B5FD]/45 text-white transition'
+            : 'preset-btn py-2.5 rounded-2xl text-xs font-semibold bg-[#131316] border border-white/[0.07] text-[#8E8E98] hover:text-white transition';
+        });
+        persistTimerState();
+        KairoTimerNotify.stop();
+        updateTimerUI();
+      }
+
+      document.getElementById('modePomodoroBtn').addEventListener('click', () => {
+        if (timerState.mode === 'pomodoro') return;
+        if (timerState.running || timerState.elapsedSeconds > 0) {
+          openTimerSwitchConfirm(
+            'Switch to Pomodoro?',
+            'Your Stopwatch session is active. Save it or discard before switching?',
+            applyModePomodoro
+          );
+          return;
+        }
+        applyModePomodoro();
+      });
+
+      document.getElementById('modeStopwatchBtn').addEventListener('click', () => {
+        if (timerState.mode === 'stopwatch') return;
+        if (timerState.running || timerState.elapsedSeconds > 0) {
+          openTimerSwitchConfirm(
+            'Switch to Stopwatch?',
+            'Your Pomodoro session is active. Save it or discard before switching?',
+            applyModeStopwatch
+          );
+          return;
+        }
+        applyModeStopwatch();
       });
 
       document.querySelectorAll('.preset-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          KairoSound.tick();
-          stopTimerInterval();
-          timerState.presetMinutes = Number(btn.getAttribute('data-preset'));
-          timerState.elapsedSeconds = 0;
-          timerState.secondsRemaining = timerState.presetMinutes * 60;
+          const nextMins = Number(btn.getAttribute('data-preset'));
+          if (timerState.mode === 'pomodoro' && timerState.presetMinutes === nextMins && !timerState.running && timerState.elapsedSeconds === 0) {
+            return;
+          }
+          if (timerState.running || timerState.elapsedSeconds > 0) {
+            openTimerSwitchConfirm(
+              `Switch to ${nextMins} min?`,
+              'Changing duration will restart your current Pomodoro session.',
+              () => applyPresetButton(btn)
+            );
+            return;
+          }
+          applyPresetButton(btn);
+        });
+      });
+
+      // Restore active background timer if OS refreshed the page/WebView
+      (function restoreActiveTimerIfAny() {
+        try {
+          const raw = localStorage.getItem(TIMER_PERSIST_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!saved || (!saved.running && !saved.elapsedSeconds)) return;
+          timerState.mode = saved.mode === 'stopwatch' ? 'stopwatch' : 'pomodoro';
+          timerState.presetMinutes = Number(saved.presetMinutes) || 25;
+          timerState.secondsRemaining = Number(saved.secondsRemaining) || (timerState.presetMinutes * 60);
+          timerState.elapsedSeconds = Number(saved.elapsedSeconds) || 0;
+          timerState.autoLoggedMinutes = Number(saved.autoLoggedMinutes) || 0;
+          timerState.lastTickMs = Number(saved.lastTickMs) || Date.now();
+          document.getElementById('modePomodoroBtn').className = timerState.mode === 'pomodoro'
+            ? 'py-2.5 rounded-full text-xs font-bold bg-white text-[#09090B] transition'
+            : 'py-2.5 rounded-full text-xs font-semibold text-[#8E8E98] hover:text-white transition';
+          document.getElementById('modeStopwatchBtn').className = timerState.mode === 'stopwatch'
+            ? 'py-2.5 rounded-full text-xs font-bold bg-white text-[#09090B] transition'
+            : 'py-2.5 rounded-full text-xs font-semibold text-[#8E8E98] hover:text-white transition';
+          document.getElementById('pomodoroPresets').classList.toggle('hidden', timerState.mode !== 'pomodoro');
           document.querySelectorAll('.preset-btn').forEach((b) => {
-            b.className = b === btn
+            const p = Number(b.getAttribute('data-preset'));
+            b.className = p === timerState.presetMinutes
               ? 'preset-btn py-2.5 rounded-2xl text-xs font-bold bg-[#1D1D24] border border-[#C4B5FD]/45 text-white transition'
               : 'preset-btn py-2.5 rounded-2xl text-xs font-semibold bg-[#131316] border border-white/[0.07] text-[#8E8E98] hover:text-white transition';
           });
+          if (saved.running) {
+            timerState.running = true;
+            advanceTimerByWallClock();
+            if (timerState.running) {
+              timerState.intervalId = setInterval(() => {
+                advanceTimerByWallClock();
+                KairoTimerNotify.tick();
+                persistTimerState();
+              }, 250);
+              startRingAnimationLoop();
+              KairoTimerNotify.start();
+            }
+          }
           updateTimerUI();
-        });
-      });
+        } catch (_) {}
+      })();
 
       document.getElementById('timerStartPauseBtn').addEventListener('click', toggleTimer);
       document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
